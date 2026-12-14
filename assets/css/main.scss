@@ -1458,3 +1458,17 @@ html[data-theme="dark"]
     font-size: 0.9rem !important;
   }
 }
+
+
+
+/* =========================================================
+   About - Posts pagination dividers
+   ========================================================= */
+
+.about-page
+.posts-list-custom
+> .posts-item:not([hidden]):not(
+  :has(~ .posts-item:not([hidden]))
+) {
+  border-bottom: none;
+}
