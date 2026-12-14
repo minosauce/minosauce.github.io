@@ -134,6 +134,37 @@ function initializePaginationStability() {
     });
 
 
+/* =======================================================
+   About - Posts
+   ======================================================= */
+
+document
+  .querySelectorAll("[data-posts-pagination]")
+  .forEach((container) => {
+
+    const list = container.querySelector(
+      ".posts-list-custom"
+    );
+
+    if (!list) {
+      return;
+    }
+
+    targets.push({
+
+      type: "posts",
+
+      list,
+
+      itemSelector: ".posts-item",
+
+      perPage:
+        Number(container.dataset.perPage) || 5,
+
+    });
+
+  });
+
   /* =======================================================
      Remove duplicate targets
      ======================================================= */
