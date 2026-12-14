@@ -12,7 +12,30 @@
 
       {% for item in posts %}
 
-        <div class="news-item news-item-no-preview posts-item">
+        {% assign preview_image = item.img
+          | default: item.image
+          | default: item.thumbnail
+          | default: item.preview
+        %}
+
+        {% assign post_url = item.url | relative_url %}
+        {% assign external_link = false %}
+
+        {% if item.redirect != blank %}
+          {% if item.redirect contains '://' %}
+            {% assign post_url = item.redirect %}
+            {% assign external_link = true %}
+          {% else %}
+            {% assign post_url = item.redirect | relative_url %}
+          {% endif %}
+        {% endif %}
+
+        <div class="
+          news-item posts-item
+          {% unless preview_image %}
+            news-item-no-preview
+          {% endunless %}
+        ">
 
           <!-- Date -->
           <time
@@ -22,7 +45,6 @@
             <span class="news-date-main">
               {{ item.date | date: "%b %-d," }}
             </span>
-
             <span class="news-date-year">
               {{ item.date | date: "%Y" }}
             </span>
@@ -32,38 +54,46 @@
           <!-- Post title -->
           <div class="news-content">
 
-            {% if item.redirect == blank %}
-
-              <a
-                class="news-title"
-                href="{{ item.url | relative_url }}"
-              >
-                {{ item.title }}
-              </a>
-
-            {% elsif item.redirect contains '://' %}
-
-              <a
-                class="news-title"
-                href="{{ item.redirect }}"
+            <a
+              class="news-title"
+              href="{{ post_url }}"
+              {% if external_link %}
                 target="_blank"
                 rel="noopener noreferrer"
-              >
-                {{ item.title }}
-              </a>
-
-            {% else %}
-
-              <a
-                class="news-title"
-                href="{{ item.redirect | relative_url }}"
-              >
-                {{ item.title }}
-              </a>
-
-            {% endif %}
+              {% endif %}
+            >
+              {{ item.title }}
+            </a>
 
           </div>
+
+
+          <!-- Thumbnail -->
+          {% if preview_image %}
+
+            {% assign image_src = preview_image %}
+
+            {% unless preview_image contains '://' %}
+              {% assign image_src = preview_image | relative_url %}
+            {% endunless %}
+
+            <a
+              class="news-thumbnail"
+              href="{{ post_url }}"
+              aria-label="{{ item.title | escape }}"
+              {% if external_link %}
+                target="_blank"
+                rel="noopener noreferrer"
+              {% endif %}
+            >
+              <img
+                src="{{ image_src }}"
+                alt="{{ item.title | escape }}"
+                loading="lazy"
+              >
+            </a>
+
+          {% endif %}
 
         </div>
 
