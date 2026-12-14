@@ -85,9 +85,19 @@ layout: default
     {% endif %}
 
 
+
     <!-- Latest posts -->
     {% if page.latest_posts and page.latest_posts.enabled %}
+    
+      {% unless page.announcements and page.announcements.enabled %}
+        <link
+          rel="stylesheet"
+          href="{{ '/assets/css/news-pagination.css' | relative_url }}"
+        >
+      {% endunless %}
+    
       <section class="about-posts-band">
+    
         <h2 class="home-section-title posts-section-title">
           <a
             href="https://velog.io/@minosauce"
@@ -98,9 +108,17 @@ layout: default
             Posts
           </a>
         </h2>
+    
         {% include latest_posts.liquid %}
+    
       </section>
+    
+      <script
+        src="{{ '/assets/js/posts-pagination.js' | relative_url }}"
+      ></script>
+    
     {% endif %}
+
 
 
     <!-- Selected papers -->
