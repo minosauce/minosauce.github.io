@@ -367,3 +367,10 @@
 .about-page .about-carousel-section:has(.about-project-carousel) {
   padding-bottom: 3rem;
 }
+
+
+@media (max-width: 576px) {
+  .about-page .about-carousel-section:has(.about-project-carousel) {
+    padding-bottom: 1.5rem;
+  }
+}
