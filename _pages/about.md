@@ -21,8 +21,8 @@ announcements:
 
 latest_posts:
   enabled: true
-  scrollable: true
-  limit: 5
+  scrollable: false
+  per_page: 5
 ---
 
 ## Biography
