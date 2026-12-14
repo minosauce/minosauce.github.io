@@ -359,3 +359,11 @@
   content: "*";
   font-weight: 700;
 }
+
+/* =========================================================
+   About - Projects Bottom Spacing
+   ========================================================= */
+
+.about-page .about-carousel-section:has(.about-project-carousel) {
+  padding-bottom: 3rem;
+}
