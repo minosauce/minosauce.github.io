@@ -3,63 +3,72 @@
 {% assign posts_per_page = page.latest_posts.per_page | default: 5 %}
 
 <div
-  class="news"
   data-posts-pagination
   data-per-page="{{ posts_per_page }}"
 >
   {% if posts.size > 0 %}
 
-    <div class="table-responsive posts-list-custom">
-      <table class="table table-sm table-borderless">
-        <tbody>
+    <div class="news-list-custom posts-list-custom">
 
-          {% for item in posts %}
+      {% for item in posts %}
 
-            <tr class="posts-item">
+        <div class="news-item news-item-no-preview posts-item">
 
-              <th scope="row" style="width: 20%">
-                {{ item.date | date: '%b %d, %Y' }}
-              </th>
+          <!-- Date -->
+          <time
+            class="news-date"
+            datetime="{{ item.date | date: '%Y-%m-%d' }}"
+          >
+            <span class="news-date-main">
+              {{ item.date | date: "%b %-d," }}
+            </span>
 
-              <td>
-                {% if item.redirect == blank %}
+            <span class="news-date-year">
+              {{ item.date | date: "%Y" }}
+            </span>
+          </time>
 
-                  <a
-                    class="news-title"
-                    href="{{ item.url | relative_url }}"
-                  >
-                    {{ item.title }}
-                  </a>
 
-                {% elsif item.redirect contains '://' %}
+          <!-- Post title -->
+          <div class="news-content">
 
-                  <a
-                    class="news-title"
-                    href="{{ item.redirect }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {{ item.title }}
-                  </a>
+            {% if item.redirect == blank %}
 
-                {% else %}
+              <a
+                class="news-title"
+                href="{{ item.url | relative_url }}"
+              >
+                {{ item.title }}
+              </a>
 
-                  <a
-                    class="news-title"
-                    href="{{ item.redirect | relative_url }}"
-                  >
-                    {{ item.title }}
-                  </a>
+            {% elsif item.redirect contains '://' %}
 
-                {% endif %}
-              </td>
+              <a
+                class="news-title"
+                href="{{ item.redirect }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ item.title }}
+              </a>
 
-            </tr>
+            {% else %}
 
-          {% endfor %}
+              <a
+                class="news-title"
+                href="{{ item.redirect | relative_url }}"
+              >
+                {{ item.title }}
+              </a>
 
-        </tbody>
-      </table>
+            {% endif %}
+
+          </div>
+
+        </div>
+
+      {% endfor %}
+
     </div>
 
   {% else %}
