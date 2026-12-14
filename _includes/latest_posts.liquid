@@ -6,33 +6,14 @@
   data-posts-pagination
   data-per-page="{{ posts_per_page }}"
 >
+
   {% if posts.size > 0 %}
 
     <div class="news-list-custom posts-list-custom">
 
       {% for item in posts %}
 
-
-{% if preview_image == blank %}
-
-  {% if item.redirect contains 'https://velog.io/@minosauce/' %}
-
-    {% assign velog_slug = item.redirect
-      | remove_first: 'https://velog.io/@minosauce/'
-      | split: '?'
-      | first
-      | split: '#'
-      | first
-      | replace: '+', '%2B'
-      | url_decode
-    %}
-
-    {% assign preview_image = site.data.velog_thumbnails[velog_slug] %}
-
-  {% endif %}
-
-{% endif %}
-
+        <!-- Thumbnail: manually assigned image -->
 
         {% assign preview_image = item.img
           | default: item.image
@@ -40,24 +21,59 @@
           | default: item.preview
         %}
 
+
+        <!-- Thumbnail: automatically imported from Velog -->
+
+        {% if preview_image == blank %}
+
+          {% if item.redirect contains 'https://velog.io/@minosauce/' %}
+
+            {% assign velog_slug = item.redirect
+              | remove_first: 'https://velog.io/@minosauce/'
+              | split: '?'
+              | first
+              | split: '#'
+              | first
+              | replace: '+', '%2B'
+              | url_decode
+            %}
+
+            {% assign preview_image = site.data.velog_thumbnails[velog_slug] %}
+
+          {% endif %}
+
+        {% endif %}
+
+
+        <!-- Post URL -->
+
         {% assign post_url = item.url | relative_url %}
         {% assign external_link = false %}
 
         {% if item.redirect != blank %}
+
           {% if item.redirect contains '://' %}
+
             {% assign post_url = item.redirect %}
             {% assign external_link = true %}
+
           {% else %}
+
             {% assign post_url = item.redirect | relative_url %}
+
           {% endif %}
+
         {% endif %}
+
+
+        <!-- Post item -->
 
         <div
           class="
             news-item posts-item
-            {% unless preview_image %}
+            {% if preview_image == blank %}
               news-item-no-preview
-            {% endunless %}
+            {% endif %}
           "
           {% if forloop.index > posts_per_page %}
             hidden
@@ -65,21 +81,27 @@
           {% endif %}
         >
 
+
           <!-- Date -->
+
           <time
             class="news-date"
             datetime="{{ item.date | date: '%Y-%m-%d' }}"
           >
+
             <span class="news-date-main">
               {{ item.date | date: "%b %-d," }}
             </span>
+
             <span class="news-date-year">
               {{ item.date | date: "%Y" }}
             </span>
+
           </time>
 
 
           <!-- Post title -->
+
           <div class="news-content">
 
             <a
@@ -97,12 +119,15 @@
 
 
           <!-- Thumbnail -->
-          {% if preview_image %}
+
+          {% if preview_image != blank %}
 
             {% assign image_src = preview_image %}
 
             {% unless preview_image contains '://' %}
+
               {% assign image_src = preview_image | relative_url %}
+
             {% endunless %}
 
             <a
@@ -114,11 +139,13 @@
                 rel="noopener noreferrer"
               {% endif %}
             >
+
               <img
                 src="{{ image_src }}"
                 alt="{{ item.title | escape }}"
                 loading="lazy"
               >
+
             </a>
 
           {% endif %}
@@ -129,9 +156,23 @@
 
     </div>
 
+
+    <!-- Reserve pagination space before JavaScript execution -->
+
+    {% if posts.size > posts_per_page %}
+
+      <nav
+        class="news-pagination"
+        aria-label="Posts pages"
+      ></nav>
+
+    {% endif %}
+
+
   {% else %}
 
     <p>No posts so far...</p>
 
   {% endif %}
+
 </div>
