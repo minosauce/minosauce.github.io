@@ -12,6 +12,28 @@
 
       {% for item in posts %}
 
+
+{% if preview_image == blank %}
+
+  {% if item.redirect contains 'https://velog.io/@minosauce/' %}
+
+    {% assign velog_slug = item.redirect
+      | remove_first: 'https://velog.io/@minosauce/'
+      | split: '?'
+      | first
+      | split: '#'
+      | first
+      | replace: '+', '%2B'
+      | url_decode
+    %}
+
+    {% assign preview_image = site.data.velog_thumbnails[velog_slug] %}
+
+  {% endif %}
+
+{% endif %}
+
+
         {% assign preview_image = item.img
           | default: item.image
           | default: item.thumbnail
