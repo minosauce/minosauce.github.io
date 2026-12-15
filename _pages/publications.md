@@ -14,7 +14,6 @@ nav_order: 20
 >
   {% include bib_search.liquid %}
 
-
 <!-- =========================================================
      Under Review
      ========================================================= -->
@@ -25,7 +24,6 @@ nav_order: 20
     {% bibliography --query @article[status=review] %}
   </div>
 </section>
-
 
   <!-- =========================================================
        Journal
@@ -46,8 +44,8 @@ nav_order: 20
       data-publications-pagination-nav
       aria-label="Journal pagination"
     ></nav>
-  </section>
 
+  </section>
 
   <!-- =========================================================
        Conference
@@ -68,6 +66,7 @@ nav_order: 20
       data-publications-pagination-nav
       aria-label="Conference pagination"
     ></nav>
+
   </section>
 
 </div>
@@ -84,7 +83,6 @@ nav_order: 20
 <script
   src="{{ '/assets/js/pagination-stability.js' | relative_url }}"
 ></script>
-
 
 <script
   src="{{ '/assets/js/publication-card-links.js' | relative_url }}"

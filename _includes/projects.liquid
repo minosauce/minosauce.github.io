@@ -41,7 +41,6 @@
 
 <div class="col">
   <div class="card hoverable project-card">
-
     {% if project_item.img %}
       <a
         href="{{ project_link }}"
@@ -52,7 +51,6 @@
         class="project-thumbnail-link"
       >
         <div class="project-thumbnail-wrapper">
-
           {% if include.project_number %}
             <div class="project-index">
               {{ include.project_number }}
@@ -67,13 +65,11 @@
             alt=project_item.title
             class=thumbnail_class
           %}
-
         </div>
       </a>
     {% endif %}
 
     <div class="card-body">
-
       <!-- 1. Title -->
       <div class="project-title-zone">
         <h2 class="card-title">
@@ -94,19 +90,17 @@
       <div class="project-period-zone">
         {% if project_item.date %}
           <div class="project-period">
-
             <time datetime="{{ project_item.date | date: '%Y-%m-%d' }}">
-              {{ project_item.date | date: "%b %Y" }}
+              {{ project_item.date | date: '%b %Y' }}
             </time>
 
             {% if project_item.end_date %}
               <span class="project-period-separator">&ndash;</span>
 
               <time datetime="{{ project_item.end_date | date: '%Y-%m-%d' }}">
-                {{ project_item.end_date | date: "%b %Y" }}
+                {{ project_item.end_date | date: '%b %Y' }}
               </time>
             {% endif %}
-
           </div>
         {% endif %}
       </div>
@@ -141,7 +135,6 @@
           {% endif %}
         </div>
       {% endif %}
-
     </div>
   </div>
 </div>

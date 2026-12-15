@@ -15,7 +15,6 @@ nav_order: 50
 
 <script src="{{ '/assets/js/news-pagination.js' | relative_url }}"></script>
 
-
 <script
   src="{{ '/assets/js/pagination-stability.js' | relative_url }}"
 ></script>

@@ -23,14 +23,11 @@
 function initializePaginationStability() {
   const targets = [];
 
-
   /* =======================================================
      About - Publications
      ======================================================= */
 
-document
-  .querySelectorAll("[data-publication-pagination]")
-  .forEach((container) => {
+  document.querySelectorAll("[data-publication-pagination]").forEach((container) => {
     const list = container.querySelector("ol.bibliography");
 
     if (!list) {
@@ -53,122 +50,76 @@ document
      Journal / Conference separately
      ======================================================= */
 
-  document
-    .querySelectorAll(
-      "[data-publication-section]",
-    )
-    .forEach((section) => {
-      const list =
-        section.querySelector(
-          "ol.bibliography",
-        );
+  document.querySelectorAll("[data-publication-section]").forEach((section) => {
+    const list = section.querySelector("ol.bibliography");
 
-      if (!list) {
-        return;
-      }
+    if (!list) {
+      return;
+    }
 
-      const pageContainer =
-        section.closest(
-          "[data-publications-pagination]",
-        );
+    const pageContainer = section.closest("[data-publications-pagination]");
 
-      targets.push({
-        type: "publication",
+    targets.push({
+      type: "publication",
 
-        list,
+      list,
 
-        itemSelector:
-          ":scope > li",
+      itemSelector: ":scope > li",
 
-        perPage:
-          Number(
-            pageContainer?.dataset
-              .perPage,
-          ) || 5,
-      });
+      perPage: Number(pageContainer?.dataset.perPage) || 5,
     });
-
+  });
 
   /* =======================================================
      News
      About-News + /news/
      ======================================================= */
 
-  document
-    .querySelectorAll(
-      "[data-news-pagination]",
-    )
-    .forEach((container) => {
-      const list =
-        container.querySelector(
-          ".news-list-custom",
-        );
-
-      if (!list) {
-        return;
-      }
-
-      targets.push({
-        type: "news",
-
-        list,
-
-        itemSelector:
-          ":scope > .news-item",
-
-        perPage:
-          Number(
-            container.dataset.perPage,
-          ) || 5,
-      });
-    });
-
-
-/* =======================================================
-   About - Posts
-   ======================================================= */
-
-document
-  .querySelectorAll("[data-posts-pagination]")
-  .forEach((container) => {
-
-    const list = container.querySelector(
-      ".posts-list-custom"
-    );
+  document.querySelectorAll("[data-news-pagination]").forEach((container) => {
+    const list = container.querySelector(".news-list-custom");
 
     if (!list) {
       return;
     }
 
     targets.push({
+      type: "news",
 
+      list,
+
+      itemSelector: ":scope > .news-item",
+
+      perPage: Number(container.dataset.perPage) || 5,
+    });
+  });
+
+  /* =======================================================
+   About - Posts
+   ======================================================= */
+
+  document.querySelectorAll("[data-posts-pagination]").forEach((container) => {
+    const list = container.querySelector(".posts-list-custom");
+
+    if (!list) {
+      return;
+    }
+
+    targets.push({
       type: "posts",
 
       list,
 
       itemSelector: ".posts-item",
 
-      perPage:
-        Number(container.dataset.perPage) || 5,
-
+      perPage: Number(container.dataset.perPage) || 5,
     });
-
   });
 
   /* =======================================================
      Remove duplicate targets
      ======================================================= */
 
-  const uniqueTargets =
-    targets.filter(
-      (target, index, array) =>
-        array.findIndex(
-          (candidate) =>
-            candidate.list ===
-            target.list,
-        ) === index,
-    );
-
+  const uniqueTargets = targets.filter((target, index, array) => array.findIndex((candidate) => candidate.list === target.list) === index);
 
   /* =======================================================
      Reset old publication slot styles
@@ -177,201 +128,97 @@ document
      min-height / flex-basis / margin 등을 제거한다.
      ======================================================= */
 
-  function resetPublicationLayout(
-    list,
-    itemSelector,
-  ) {
-    list.style.removeProperty(
-      "min-height",
-    );
+  function resetPublicationLayout(list, itemSelector) {
+    list.style.removeProperty("min-height");
 
-    list.style.removeProperty(
-      "height",
-    );
+    list.style.removeProperty("height");
 
-    list.style.removeProperty(
-      "flex-direction",
-    );
+    list.style.removeProperty("flex-direction");
 
-    list.style.removeProperty(
-      "justify-content",
-    );
+    list.style.removeProperty("justify-content");
 
-    list.style.removeProperty(
-      "gap",
-    );
+    list.style.removeProperty("gap");
 
-
-    const items =
-      Array.from(
-        list.querySelectorAll(
-          itemSelector,
-        ),
-      );
-
+    const items = Array.from(list.querySelectorAll(itemSelector));
 
     items.forEach((item) => {
-      item.style.removeProperty(
-        "min-height",
-      );
+      item.style.removeProperty("min-height");
 
-      item.style.removeProperty(
-        "height",
-      );
+      item.style.removeProperty("height");
 
-      item.style.removeProperty(
-        "flex-basis",
-      );
+      item.style.removeProperty("flex-basis");
 
-      item.style.removeProperty(
-        "flex-grow",
-      );
+      item.style.removeProperty("flex-grow");
 
-      item.style.removeProperty(
-        "flex-shrink",
-      );
+      item.style.removeProperty("flex-shrink");
 
-      item.style.removeProperty(
-        "box-sizing",
-      );
+      item.style.removeProperty("box-sizing");
 
-      item.style.removeProperty(
-        "margin-top",
-      );
+      item.style.removeProperty("margin-top");
 
-      item.style.removeProperty(
-        "margin-bottom",
-      );
+      item.style.removeProperty("margin-bottom");
     });
   }
-
 
   /* =======================================================
      Create invisible measurement clone
      ======================================================= */
 
-  function createMeasurementClone(
-    list,
-  ) {
-    const originalWidth =
-      list.getBoundingClientRect()
-        .width;
-
+  function createMeasurementClone(list) {
+    const originalWidth = list.getBoundingClientRect().width;
 
     if (originalWidth <= 0) {
       return null;
     }
 
-
-    const parent =
-      list.parentElement;
-
+    const parent = list.parentElement;
 
     if (!parent) {
       return null;
     }
 
-
-    const clone =
-      list.cloneNode(true);
-
+    const clone = list.cloneNode(true);
 
     clone.removeAttribute("id");
 
+    clone.setAttribute("aria-hidden", "true");
 
-    clone.setAttribute(
-      "aria-hidden",
-      "true",
-    );
-
-
-    clone.classList.add(
-      "pagination-measurement-clone",
-    );
-
+    clone.classList.add("pagination-measurement-clone");
 
     /*
      * 실제 페이지에는 영향을 주지 않는
      * invisible measurement copy.
      */
-    clone.style.setProperty(
-      "position",
-      "absolute",
-      "important",
-    );
+    clone.style.setProperty("position", "absolute", "important");
 
-    clone.style.setProperty(
-      "visibility",
-      "hidden",
-      "important",
-    );
+    clone.style.setProperty("visibility", "hidden", "important");
 
-    clone.style.setProperty(
-      "pointer-events",
-      "none",
-      "important",
-    );
+    clone.style.setProperty("pointer-events", "none", "important");
 
-    clone.style.setProperty(
-      "left",
-      "0",
-      "important",
-    );
+    clone.style.setProperty("left", "0", "important");
 
-    clone.style.setProperty(
-      "top",
-      "0",
-      "important",
-    );
+    clone.style.setProperty("top", "0", "important");
 
-    clone.style.setProperty(
-      "width",
-      `${originalWidth}px`,
-      "important",
-    );
+    clone.style.setProperty("width", `${originalWidth}px`, "important");
 
-    clone.style.setProperty(
-      "min-height",
-      "0",
-      "important",
-    );
+    clone.style.setProperty("min-height", "0", "important");
 
-    clone.style.setProperty(
-      "height",
-      "auto",
-      "important",
-    );
+    clone.style.setProperty("height", "auto", "important");
 
-    
-    clone.style.setProperty(
-  "display",
-  list.closest("[data-publication-pagination]")
-    ? "flow-root"
-    : "block",
-  "important",
-);
+    clone.style.setProperty("display", list.closest("[data-publication-pagination]") ? "flow-root" : "block", "important");
 
-    clone.style.setProperty(
-      "z-index",
-      "-9999",
-      "important",
-    );
-
+    clone.style.setProperty("z-index", "-9999", "important");
 
     parent.appendChild(clone);
 
-
     return clone;
   }
-
 
   /* =======================================================
      Prepare clone items
      ======================================================= */
 
-  function prepareItemsForMeasurement(
-    items,
-  ) {
+  function prepareItemsForMeasurement(items) {
     items.forEach((item) => {
       /*
        * Pagination script가 적용한
@@ -379,46 +226,25 @@ document
        */
       item.hidden = false;
 
+      item.classList.remove("publication-page-hidden", "about-publication-hidden", "news-page-hidden", "pagination-hidden");
 
-      item.classList.remove(
-        "publication-page-hidden",
-        "about-publication-hidden",
-        "news-page-hidden",
-        "pagination-hidden",
-      );
-
-
-      item.style.removeProperty(
-        "display",
-      );
-
+      item.style.removeProperty("display");
 
       /*
        * 과거 virtual-slot 방식에서
        * 남아 있을 수 있는 inline style 제거.
        */
-      item.style.removeProperty(
-        "min-height",
-      );
+      item.style.removeProperty("min-height");
 
-      item.style.removeProperty(
-        "height",
-      );
+      item.style.removeProperty("height");
 
-      item.style.removeProperty(
-        "flex-basis",
-      );
+      item.style.removeProperty("flex-basis");
 
-      item.style.removeProperty(
-        "flex-grow",
-      );
+      item.style.removeProperty("flex-grow");
 
-      item.style.removeProperty(
-        "flex-shrink",
-      );
+      item.style.removeProperty("flex-shrink");
     });
   }
-
 
   /* =======================================================
      Measure tallest natural page
@@ -429,325 +255,181 @@ document
      - 오직 가장 높은 "페이지 전체 높이"만 측정한다.
      ======================================================= */
 
-  function measureTallestPage(
-    list,
-    itemSelector,
-    perPage,
-  ) {
-    const clone =
-      createMeasurementClone(
-        list,
-      );
-
+  function measureTallestPage(list, itemSelector, perPage) {
+    const clone = createMeasurementClone(list);
 
     if (!clone) {
       return 0;
     }
 
+    const items = Array.from(clone.querySelectorAll(itemSelector));
 
-    const items =
-      Array.from(
-        clone.querySelectorAll(
-          itemSelector,
-        ),
-      );
-
-
-    if (
-      items.length === 0
-    ) {
+    if (items.length === 0) {
       clone.remove();
 
       return 0;
     }
 
+    prepareItemsForMeasurement(items);
 
-    prepareItemsForMeasurement(
-      items,
-    );
-
-
-    const totalPages =
-      Math.ceil(
-        items.length / perPage,
-      );
-
+    const totalPages = Math.ceil(items.length / perPage);
 
     let maximumPageHeight = 0;
-
 
     /* =====================================================
        각 page를 하나씩 측정
        ===================================================== */
 
-    for (
-      let page = 0;
-      page < totalPages;
-      page += 1
-    ) {
-      const start =
-        page * perPage;
+    for (let page = 0; page < totalPages; page += 1) {
+      const start = page * perPage;
 
-      const end =
-        start + perPage;
+      const end = start + perPage;
 
+      items.forEach((item, index) => {
+        const visible = index >= start && index < end;
 
-      items.forEach(
-        (item, index) => {
-          const visible =
-            index >= start &&
-            index < end;
+        if (visible) {
+          item.hidden = false;
 
+          item.style.removeProperty("display");
+        } else {
+          item.style.setProperty("display", "none", "important");
+        }
+      });
 
-          if (visible) {
-            item.hidden = false;
+      const pageHeight = clone.getBoundingClientRect().height;
 
-            item.style.removeProperty(
-              "display",
-            );
-          } else {
-            item.style.setProperty(
-              "display",
-              "none",
-              "important",
-            );
-          }
-        },
-      );
-
-
-      const pageHeight =
-        clone.getBoundingClientRect()
-          .height;
-
-
-      maximumPageHeight =
-        Math.max(
-          maximumPageHeight,
-          pageHeight,
-        );
+      maximumPageHeight = Math.max(maximumPageHeight, pageHeight);
     }
-
 
     clone.remove();
 
-
-    return Math.ceil(
-      maximumPageHeight,
-    );
+    return Math.ceil(maximumPageHeight);
   }
-
 
   /* =======================================================
      Publications stability
      ======================================================= */
 
-   /* =======================================================
+  /* =======================================================
    Publications stability
    ======================================================= */
 
-function stabilizePublications(
-  list,
-  itemSelector,
-  perPage,
-) {
-  const aboutContainer = list.closest(
-    "[data-publication-pagination]",
-  );
+  function stabilizePublications(list, itemSelector, perPage) {
+    const aboutContainer = list.closest("[data-publication-pagination]");
 
-  // Reset previous layout settings.
-  resetPublicationLayout(list, itemSelector);
+    // Reset previous layout settings.
+    resetPublicationLayout(list, itemSelector);
 
-  if (aboutContainer) {
-    aboutContainer.style.removeProperty("min-height");
-  }
+    if (aboutContainer) {
+      aboutContainer.style.removeProperty("min-height");
+    }
 
-  const liveItems = Array.from(
-    list.querySelectorAll(itemSelector),
-  );
+    const liveItems = Array.from(list.querySelectorAll(itemSelector));
 
-  // No pagination required.
-  if (liveItems.length <= perPage) {
-    return;
-  }
+    // No pagination required.
+    if (liveItems.length <= perPage) {
+      return;
+    }
 
-  // Measure the tallest publication page.
-  const maximumPageHeight = measureTallestPage(
-    list,
-    itemSelector,
-    perPage,
-  );
+    // Measure the tallest publication page.
+    const maximumPageHeight = measureTallestPage(list, itemSelector, perPage);
 
-  if (maximumPageHeight <= 0) {
-    return;
-  }
+    if (maximumPageHeight <= 0) {
+      return;
+    }
 
-  /* =====================================================
+    /* =====================================================
      About - Publications
 
      Reserve the remaining space BELOW pagination.
      ===================================================== */
 
-  if (aboutContainer) {
-    const currentListHeight =
-      list.getBoundingClientRect().height;
+    if (aboutContainer) {
+      const currentListHeight = list.getBoundingClientRect().height;
 
-    const currentContainerHeight =
-      aboutContainer.getBoundingClientRect().height;
+      const currentContainerHeight = aboutContainer.getBoundingClientRect().height;
 
-    const remainingHeight = Math.max(
-      0,
-      maximumPageHeight - currentListHeight,
-    );
+      const remainingHeight = Math.max(0, maximumPageHeight - currentListHeight);
 
-    const minimumContainerHeight = Math.ceil(
-      currentContainerHeight + remainingHeight,
-    );
+      const minimumContainerHeight = Math.ceil(currentContainerHeight + remainingHeight);
 
-    aboutContainer.style.setProperty(
-      "min-height",
-      `${minimumContainerHeight}px`,
-    );
+      aboutContainer.style.setProperty("min-height", `${minimumContainerHeight}px`);
 
-    return;
-  }
+      return;
+    }
 
-  /* =====================================================
+    /* =====================================================
      Full Publications page
 
      Preserve the existing layout behavior.
      ===================================================== */
 
-  list.style.setProperty(
-    "display",
-    "block",
-    "important",
-  );
+    list.style.setProperty("display", "block", "important");
 
-  list.style.setProperty(
-    "min-height",
-    `${maximumPageHeight}px`,
-  );
-}
-
-   
+    list.style.setProperty("min-height", `${maximumPageHeight}px`);
+  }
 
   /* =======================================================
      News stability
      ======================================================= */
 
-  function stabilizeNews(
-    list,
-    itemSelector,
-    perPage,
-  ) {
+  function stabilizeNews(list, itemSelector, perPage) {
     /*
      * 재측정 전에 이전 min-height 제거.
      */
-    list.style.removeProperty(
-      "min-height",
-    );
+    list.style.removeProperty("min-height");
 
+    const liveItems = Array.from(list.querySelectorAll(itemSelector));
 
-    const liveItems =
-      Array.from(
-        list.querySelectorAll(
-          itemSelector,
-        ),
-      );
-
-
-    if (
-      liveItems.length <= perPage
-    ) {
+    if (liveItems.length <= perPage) {
       return;
     }
 
+    const maximumPageHeight = measureTallestPage(list, itemSelector, perPage);
 
-    const maximumPageHeight =
-      measureTallestPage(
-        list,
-        itemSelector,
-        perPage,
-      );
-
-
-    if (
-      maximumPageHeight <= 0
-    ) {
+    if (maximumPageHeight <= 0) {
       return;
     }
-
 
     /*
      * News는 기존 방식 그대로
      * 가장 높은 페이지 높이를 사용.
      */
-    list.style.setProperty(
-      "min-height",
-      `${maximumPageHeight}px`,
-    );
+    list.style.setProperty("min-height", `${maximumPageHeight}px`);
   }
-
 
   /* =======================================================
      Measure / update everything
      ======================================================= */
 
   function updateAllHeights() {
-    uniqueTargets.forEach(
-      ({
-        type,
-        list,
-        itemSelector,
-        perPage,
-      }) => {
-
-
-        /* --------------------------------------------------
+    uniqueTargets.forEach(({ type, list, itemSelector, perPage }) => {
+      /* --------------------------------------------------
            Publications
            -------------------------------------------------- */
 
-        if (
-          type ===
-          "publication"
-        ) {
-          stabilizePublications(
-            list,
-            itemSelector,
-            perPage,
-          );
+      if (type === "publication") {
+        stabilizePublications(list, itemSelector, perPage);
 
-          return;
-        }
+        return;
+      }
 
-
-        /* --------------------------------------------------
+      /* --------------------------------------------------
            News
            -------------------------------------------------- */
 
-        stabilizeNews(
-          list,
-          itemSelector,
-          perPage,
-        );
-      },
-    );
+      stabilizeNews(list, itemSelector, perPage);
+    });
   }
-
 
   /* =======================================================
      Initial measurement
      ======================================================= */
 
-  requestAnimationFrame(
-    () => {
-      requestAnimationFrame(
-        updateAllHeights,
-      );
-    },
-  );
-
+  requestAnimationFrame(() => {
+    requestAnimationFrame(updateAllHeights);
+  });
 
   /* =======================================================
      Responsive resize
@@ -755,68 +437,39 @@ function stabilizePublications(
 
   let resizeTimer = null;
 
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
 
-  window.addEventListener(
-    "resize",
-    () => {
-      clearTimeout(
-        resizeTimer,
-      );
-
-
-      resizeTimer =
-        setTimeout(
-          updateAllHeights,
-          150,
-        );
-    },
-  );
-
+    resizeTimer = setTimeout(updateAllHeights, 150);
+  });
 
   /* =======================================================
      Re-measure after fonts are ready
      ======================================================= */
 
-  if (
-    document.fonts?.ready
-  ) {
-    document.fonts.ready.then(
-      () => {
-        updateAllHeights();
-      },
-    );
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      updateAllHeights();
+    });
   }
-
 
   /* =======================================================
      Re-measure after all resources loaded
      ======================================================= */
 
-  window.addEventListener(
-    "load",
-    updateAllHeights,
-    {
-      once: true,
-    },
-  );
+  window.addEventListener("load", updateAllHeights, {
+    once: true,
+  });
 }
-
 
 /* =========================================================
    Safe initialization
    ========================================================= */
 
-if (
-  document.readyState ===
-  "loading"
-) {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializePaginationStability,
-    {
-      once: true,
-    },
-  );
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializePaginationStability, {
+    once: true,
+  });
 } else {
   initializePaginationStability();
 }

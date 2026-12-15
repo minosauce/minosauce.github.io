@@ -2,35 +2,25 @@ document.addEventListener("DOMContentLoaded", () => {
   initializeNewsPagination();
 });
 
-
 function initializeNewsPagination() {
-  const containers = document.querySelectorAll(
-    "[data-news-pagination]",
-  );
+  const containers = document.querySelectorAll("[data-news-pagination]");
 
   containers.forEach((container) => {
-    const newsList = container.querySelector(
-      ".news-list-custom",
-    );
+    const newsList = container.querySelector(".news-list-custom");
 
     if (!newsList) {
       return;
     }
 
-    const newsItems = Array.from(
-      newsList.querySelectorAll(":scope > .news-item"),
-    );
+    const newsItems = Array.from(newsList.querySelectorAll(":scope > .news-item"));
 
     if (newsItems.length === 0) {
       return;
     }
 
-    const itemsPerPage =
-      Number(container.dataset.perPage) || 15;
+    const itemsPerPage = Number(container.dataset.perPage) || 15;
 
-    const totalPages = Math.ceil(
-      newsItems.length / itemsPerPage,
-    );
+    const totalPages = Math.ceil(newsItems.length / itemsPerPage);
 
     /*
      * Pagination is unnecessary if everything
@@ -42,46 +32,31 @@ function initializeNewsPagination() {
 
     let currentPage = 1;
 
-
     /* =====================================================
        Pagination container
        ===================================================== */
 
-    const pagination =
-      document.createElement("nav");
+    const pagination = document.createElement("nav");
 
-    pagination.className =
-      "news-pagination";
+    pagination.className = "news-pagination";
 
-    pagination.setAttribute(
-      "aria-label",
-      "News pages",
-    );
-
+    pagination.setAttribute("aria-label", "News pages");
 
     /* =====================================================
        Previous button
        ===================================================== */
 
-    const previousButton =
-      document.createElement("button");
+    const previousButton = document.createElement("button");
 
     previousButton.type = "button";
 
-    previousButton.className =
-      "news-pagination-arrow";
+    previousButton.className = "news-pagination-arrow";
 
     previousButton.innerHTML = "‹";
 
-    previousButton.setAttribute(
-      "aria-label",
-      "Previous news page",
-    );
+    previousButton.setAttribute("aria-label", "Previous news page");
 
-    pagination.appendChild(
-      previousButton,
-    );
-
+    pagination.appendChild(previousButton);
 
     /* =====================================================
        Page number buttons
@@ -89,137 +64,85 @@ function initializeNewsPagination() {
 
     const pageButtons = [];
 
-    for (
-      let page = 1;
-      page <= totalPages;
-      page += 1
-    ) {
-      const button =
-        document.createElement("button");
+    for (let page = 1; page <= totalPages; page += 1) {
+      const button = document.createElement("button");
 
       button.type = "button";
 
-      button.className =
-        "news-pagination-number";
+      button.className = "news-pagination-number";
 
       button.dataset.page = page;
 
       button.textContent = page;
 
-      button.setAttribute(
-        "aria-label",
-        `News page ${page}`,
-      );
+      button.setAttribute("aria-label", `News page ${page}`);
 
       pagination.appendChild(button);
 
       pageButtons.push(button);
     }
 
-
     /* =====================================================
        Next button
        ===================================================== */
 
-    const nextButton =
-      document.createElement("button");
+    const nextButton = document.createElement("button");
 
     nextButton.type = "button";
 
-    nextButton.className =
-      "news-pagination-arrow";
+    nextButton.className = "news-pagination-arrow";
 
     nextButton.innerHTML = "›";
 
-    nextButton.setAttribute(
-      "aria-label",
-      "Next news page",
-    );
+    nextButton.setAttribute("aria-label", "Next news page");
 
-    pagination.appendChild(
-      nextButton,
-    );
-
+    pagination.appendChild(nextButton);
 
     /*
      * Pagination goes below the News list.
      */
-    container.appendChild(
-      pagination,
-    );
-
+    container.appendChild(pagination);
 
     /* =====================================================
        Render page
        ===================================================== */
 
-    function renderPage(
-      page,
-      shouldScroll = false,
-    ) {
+    function renderPage(page, shouldScroll = false) {
       currentPage = page;
 
-      const start =
-        (currentPage - 1) *
-        itemsPerPage;
+      const start = (currentPage - 1) * itemsPerPage;
 
-      const end =
-        start + itemsPerPage;
+      const end = start + itemsPerPage;
 
+      newsItems.forEach((item, index) => {
+        const visible = index >= start && index < end;
 
-      newsItems.forEach(
-        (item, index) => {
-          const visible =
-            index >= start &&
-            index < end;
+        item.hidden = !visible;
 
-          item.hidden = !visible;
-
-          item.style.display =
-            visible ? "" : "none";
-        },
-      );
-
+        item.style.display = visible ? "" : "none";
+      });
 
       /* Current page styling */
 
-      pageButtons.forEach(
-        (button) => {
-          const buttonPage =
-            Number(
-              button.dataset.page,
-            );
+      pageButtons.forEach((button) => {
+        const buttonPage = Number(button.dataset.page);
 
-          const active =
-            buttonPage === currentPage;
+        const active = buttonPage === currentPage;
 
-          button.classList.toggle(
-            "active",
-            active,
-          );
+        button.classList.toggle("active", active);
 
-          if (active) {
-            button.setAttribute(
-              "aria-current",
-              "page",
-            );
-          } else {
-            button.removeAttribute(
-              "aria-current",
-            );
-          }
-        },
-      );
-
+        if (active) {
+          button.setAttribute("aria-current", "page");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      });
 
       /* Arrow state */
 
-      previousButton.disabled =
-        currentPage === 1;
+      previousButton.disabled = currentPage === 1;
 
-      nextButton.disabled =
-        currentPage === totalPages;
-
+      nextButton.disabled = currentPage === totalPages;
 
       /*
        * Smoothly return to the top of
@@ -234,66 +157,37 @@ function initializeNewsPagination() {
       }
     }
 
-
     /* =====================================================
        Number buttons
        ===================================================== */
 
-    pageButtons.forEach(
-      (button) => {
-        button.addEventListener(
-          "click",
-          () => {
-            const page =
-              Number(
-                button.dataset.page,
-              );
+    pageButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const page = Number(button.dataset.page);
 
-            renderPage(
-              page,
-              true,
-            );
-          },
-        );
-      },
-    );
-
+        renderPage(page, true);
+      });
+    });
 
     /* =====================================================
        Previous
        ===================================================== */
 
-    previousButton.addEventListener(
-      "click",
-      () => {
-        if (currentPage > 1) {
-          renderPage(
-            currentPage - 1,
-            true,
-          );
-        }
-      },
-    );
-
+    previousButton.addEventListener("click", () => {
+      if (currentPage > 1) {
+        renderPage(currentPage - 1, true);
+      }
+    });
 
     /* =====================================================
        Next
        ===================================================== */
 
-    nextButton.addEventListener(
-      "click",
-      () => {
-        if (
-          currentPage < totalPages
-        ) {
-          renderPage(
-            currentPage + 1,
-            true,
-          );
-        }
-      },
-    );
-
+    nextButton.addEventListener("click", () => {
+      if (currentPage < totalPages) {
+        renderPage(currentPage + 1, true);
+      }
+    });
 
     /*
      * Initial page:

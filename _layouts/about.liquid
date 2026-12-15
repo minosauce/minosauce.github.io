@@ -4,7 +4,9 @@ layout: default
 <div class="post about-page">
   <header class="post-header">
     <h1 class="post-title">
-      {{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}
+      {{ site.first_name }}
+      {{ site.middle_name }}
+      {{ site.last_name }}
     </h1>
 
     <p class="desc">{{ page.subtitle }}</p>
@@ -61,50 +63,42 @@ layout: default
       {{ content }}
     </div>
 
+    <!-- News -->
 
-   <!-- News -->
-
-{% if page.announcements and page.announcements.enabled %}
-
-  <link
-    rel="stylesheet"
-    href="{{ '/assets/css/news-pagination.css' | relative_url }}"
-  >
-
-  <section class="about-news-band">
-
-    <h2 class="home-section-title">
-      <a
-        href="{{ '/news/' | relative_url }}"
-        style="color: inherit"
+    {% if page.announcements and page.announcements.enabled %}
+      <link
+        rel="stylesheet"
+        href="{{ '/assets/css/news-pagination.css' | relative_url }}"
       >
-        News
-      </a>
-    </h2>
 
-    {% include news.liquid per_page=5 %}
+      <section class="about-news-band">
+        <h2 class="home-section-title">
+          <a
+            href="{{ '/news/' | relative_url }}"
+            style="color: inherit"
+          >
+            News
+          </a>
+        </h2>
 
-  </section>
+        {% include news.liquid per_page=5 %}
+      </section>
 
-  <script
-    src="{{ '/assets/js/news-pagination.js' | relative_url }}"
-  ></script>
-
-{% endif %}
-
+      <script
+        src="{{ '/assets/js/news-pagination.js' | relative_url }}"
+      ></script>
+    {% endif %}
 
     <!-- Latest posts -->
     {% if page.latest_posts and page.latest_posts.enabled %}
-    
       {% unless page.announcements and page.announcements.enabled %}
         <link
           rel="stylesheet"
           href="{{ '/assets/css/news-pagination.css' | relative_url }}"
         >
       {% endunless %}
-    
+
       <section class="about-posts-band">
-    
         <h2 class="home-section-title posts-section-title">
           <a
             href="https://velog.io/@minosauce"
@@ -115,18 +109,14 @@ layout: default
             Posts
           </a>
         </h2>
-    
+
         {% include latest_posts.liquid %}
-    
       </section>
-    
+
       <script
         src="{{ '/assets/js/posts-pagination.js' | relative_url }}"
       ></script>
-    
     {% endif %}
-
-
 
     <!-- Selected papers -->
     {% if page.selected_papers %}
@@ -148,6 +138,5 @@ layout: default
     <script
       src="{{ '/assets/js/pagination-stability.js' | relative_url }}"
     ></script>
-
   </article>
 </div>

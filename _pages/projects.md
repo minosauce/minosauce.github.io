@@ -10,7 +10,6 @@ display_categories:
   - Independent
 ---
 
-
 <link
   rel="stylesheet"
   href="{{ '/assets/css/page-carousel.css' | relative_url }}"
@@ -18,7 +17,7 @@ display_categories:
 
 <div class="projects">
 
-  {% if page.display_categories %}
+{% if page.display_categories %}
 
     {% for category in page.display_categories %}
 
@@ -94,9 +93,7 @@ display_categories:
 
     {% endfor %}
 
-
-  {% else %}
-
+{% else %}
 
     {% assign sorted_projects = site.projects | sort: 'date' | reverse %}
 
@@ -157,9 +154,8 @@ display_categories:
 
     </div>
 
-  {% endif %}
+{% endif %}
 
 </div>
-
 
 <script src="{{ '/assets/js/page-carousel.js' | relative_url }}"></script>

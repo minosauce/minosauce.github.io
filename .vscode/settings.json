@@ -1,7 +1,9 @@
 {
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "prettier.requireConfig": true,
   "[liquid]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },

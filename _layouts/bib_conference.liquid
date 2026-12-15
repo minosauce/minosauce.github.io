@@ -1,67 +1,57 @@
 ---
 ---
-
 <div class="row">
-
-  <!-- =========================================================
-       Publication body
-       ========================================================= -->
+  <!--
+    =========================================================
+    Publication body
+    =========================================================
+  -->
 
   <div
     id="{{ entry.key }}"
     class="col-sm-10"
   >
-
-    <!-- =========================================================
-         Title
-         ========================================================= -->
+    <!--
+      =========================================================
+      Title
+      =========================================================
+    -->
 
     <div class="title">
       {{ entry.title }}
     </div>
 
-    
     {% if entry.year %}
       <div class="publication-date">
         <span class="publication-year">
           {{ entry.year }}
         </span>
-    
+
         {% if entry.month %}
           {% assign month_abbr = entry.month | slice: 0, 3 | capitalize %}
           <span class="publication-month">
-            {{ month_abbr }}{% unless month_abbr == 'May' %}.{% endunless %}
+            {{ month_abbr -}}
+            {%- unless month_abbr == 'May' %}.{% endunless %}
           </span>
         {% endif %}
       </div>
     {% endif %}
 
-
-
-    <!-- =========================================================
-         Authors
-         ========================================================= -->
+    <!--
+      =========================================================
+      Authors
+      =========================================================
+    -->
 
     <div class="author">
-
       {% assign author_array_size = entry.author_array | size %}
 
       {% for author in entry.author_array %}
-
         {% assign author_is_self = false %}
 
-        {% assign author_last_name =
-          author.last
-          | regex_replace: '[*∗†‡§¶‖&^]', ''
-        %}
+        {% assign author_last_name = author.last | regex_replace: '[*∗†‡§¶‖&^]', '' %}
 
-        {% assign author_last_html =
-          author.last
-          | regex_replace:
-            '([*∗†‡§¶‖&^]+)',
-            '<sup>\1</sup>'
-        %}
-
+        {% assign author_last_html = author.last | regex_replace: '([*∗†‡§¶‖&^]+)', '<sup>\1</sup>' %}
 
         <!-- Current author -->
         {% if site.scholar.last_name contains author_last_name %}
@@ -70,33 +60,22 @@
           {% endif %}
         {% endif %}
 
-
         <!-- Coauthor link -->
         {% assign coauthor_url = null %}
 
-        {% assign clean_last_name =
-          author_last_name
-          | downcase
-          | remove_accents
-        %}
+        {% assign clean_last_name = author_last_name | downcase | remove_accents %}
 
         {% if site.data.coauthors[clean_last_name] %}
-
           {% for coauthor in site.data.coauthors[clean_last_name] %}
-
             {% if coauthor.firstname contains author.first %}
               {% assign coauthor_url = coauthor.url %}
               {% break %}
             {% endif %}
-
           {% endfor %}
-
         {% endif %}
-
 
         <!-- Separator -->
         {% unless forloop.first %}
-
           {% if forloop.last %}
             {% if author_array_size > 2 %}
               , and
@@ -106,42 +85,35 @@
           {% else %}
             ,
           {% endif %}
-
         {% endunless %}
-
 
         <!-- Author output -->
         {% if author_is_self %}
-
           <em>
             {{ author.first }}
             {{ author_last_html }}
           </em>
 
         {% elsif coauthor_url %}
-
           <a href="{{ coauthor_url }}">
             {{ author.first }}
             {{ author_last_html }}
           </a>
 
         {% else %}
-
           {{ author.first }}
           {{ author_last_html }}
-
         {% endif %}
-
       {% endfor %}
-
     </div>
 
-
-    <!-- =========================================================
-         Conference / Proceedings
-         IMPORTANT:
-         No "In" before booktitle
-         ========================================================= -->
+    <!--
+      =========================================================
+      Conference / Proceedings
+      IMPORTANT:
+      No "In" before booktitle
+      =========================================================
+    -->
 
     {% assign entrymonth = '' %}
 
@@ -151,7 +123,6 @@
       {% endcapture %}
     {% endif %}
 
-
     {% assign entryyear = '' %}
 
     {% if entry.year %}
@@ -160,9 +131,7 @@
       {% endcapture %}
     {% endif %}
 
-
     <div class="periodical">
-
       {% if entry.booktitle %}
         <em>{{ entry.booktitle }}</em>
       {% endif %}
@@ -170,32 +139,29 @@
       {% if entry.location %}
         , {{ entry.location }}
       {% endif %}
-
     </div>
 
-
-    <!-- =========================================================
-         Additional note
-         ========================================================= -->
+    <!--
+      =========================================================
+      Additional note
+      =========================================================
+    -->
 
     {% if entry.note %}
-
       <div class="periodical">
         {{ entry.note }}
       </div>
-
     {% endif %}
 
-
-    <!-- =========================================================
-         Links / Buttons
-         ========================================================= -->
+    <!--
+      =========================================================
+      Links / Buttons
+      =========================================================
+    -->
 
     <div class="links">
-
       <!-- DOI -->
       {% if entry.doi %}
-
         <a
           href="https://doi.org/{{ entry.doi }}"
           class="btn btn-sm z-depth-0"
@@ -203,13 +169,10 @@
         >
           DOI
         </a>
-
       {% endif %}
-
 
       <!-- arXiv -->
       {% if entry.arxiv %}
-
         <a
           href="https://arxiv.org/abs/{{ entry.arxiv }}"
           class="btn btn-sm z-depth-0"
@@ -217,15 +180,11 @@
         >
           arXiv
         </a>
-
       {% endif %}
-
 
       <!-- PDF -->
       {% if entry.pdf %}
-
         {% if entry.pdf contains '://' %}
-
           <a
             href="{{ entry.pdf }}"
             class="btn btn-sm z-depth-0"
@@ -235,7 +194,6 @@
           </a>
 
         {% else %}
-
           <a
             href="{{ entry.pdf | prepend: '/assets/pdf/' | relative_url }}"
             class="btn btn-sm z-depth-0"
@@ -243,17 +201,12 @@
           >
             PDF
           </a>
-
         {% endif %}
-
       {% endif %}
-
 
       <!-- HTML -->
       {% if entry.html %}
-
         {% if entry.html contains '://' %}
-
           <a
             href="{{ entry.html }}"
             class="btn btn-sm z-depth-0"
@@ -263,7 +216,6 @@
           </a>
 
         {% else %}
-
           <a
             href="{{ entry.html | prepend: '/assets/html/' | relative_url }}"
             class="btn btn-sm z-depth-0"
@@ -271,15 +223,11 @@
           >
             HTML
           </a>
-
         {% endif %}
-
       {% endif %}
-
 
       <!-- Code -->
       {% if entry.code %}
-
         <a
           href="{{ entry.code }}"
           class="btn btn-sm z-depth-0"
@@ -287,13 +235,10 @@
         >
           Code
         </a>
-
       {% endif %}
-
 
       <!-- Website -->
       {% if entry.website %}
-
         <a
           href="{{ entry.website }}"
           class="btn btn-sm z-depth-0"
@@ -301,15 +246,11 @@
         >
           Website
         </a>
-
       {% endif %}
-
 
       <!-- Poster -->
       {% if entry.poster %}
-
         {% if entry.poster contains '://' %}
-
           <a
             href="{{ entry.poster }}"
             class="btn btn-sm z-depth-0"
@@ -319,7 +260,6 @@
           </a>
 
         {% else %}
-
           <a
             href="{{ entry.poster | prepend: '/assets/pdf/' | relative_url }}"
             class="btn btn-sm z-depth-0"
@@ -327,17 +267,12 @@
           >
             Poster
           </a>
-
         {% endif %}
-
       {% endif %}
-
 
       <!-- Slides -->
       {% if entry.slides %}
-
         {% if entry.slides contains '://' %}
-
           <a
             href="{{ entry.slides }}"
             class="btn btn-sm z-depth-0"
@@ -347,7 +282,6 @@
           </a>
 
         {% else %}
-
           <a
             href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}"
             class="btn btn-sm z-depth-0"
@@ -355,15 +289,11 @@
           >
             Slides
           </a>
-
         {% endif %}
-
       {% endif %}
-
 
       <!-- Video -->
       {% if entry.video %}
-
         <a
           href="{{ entry.video }}"
           class="btn btn-sm z-depth-0"
@@ -371,11 +301,7 @@
         >
           Video
         </a>
-
       {% endif %}
-
     </div>
-
   </div>
-
 </div>

@@ -7,12 +7,10 @@ nav: true
 nav_order: 40
 ---
 
-
 <link
   rel="stylesheet"
   href="{{ '/assets/css/page-carousel.css' | relative_url }}"
 >
-
 
 {% if site.data.repositories.github_users %}
 
@@ -20,9 +18,9 @@ nav_order: 40
 
 <div class="repositories d-flex flex-wrap flex-md-row flex-column align-items-start">
 
-  {% for user in site.data.repositories.github_users %}
-    {% include repository/repo_user.liquid username=user %}
-  {% endfor %}
+{% for user in site.data.repositories.github_users %}
+{% include repository/repo_user.liquid username=user %}
+{% endfor %}
 
 </div>
 
@@ -30,7 +28,7 @@ nav_order: 40
 
 {% if site.repo_trophies.enabled %}
 
-  {% for user in site.data.repositories.github_users %}
+{% for user in site.data.repositories.github_users %}
 
     {% if site.data.repositories.github_users.size > 1 %}
       <h4>{{ user }}</h4>
@@ -42,13 +40,11 @@ nav_order: 40
 
     ---
 
-  {% endfor %}
+{% endfor %}
 
 {% endif %}
 
 {% endif %}
-
-
 
 <!-- =========================================================
      GitHub Repositories
@@ -122,8 +118,6 @@ nav_order: 40
 
 {% endif %}
 
-
-
 <!-- =========================================================
      Open-Source Resources
      ========================================================= -->
@@ -193,6 +187,5 @@ nav_order: 40
   </section>
 
 {% endif %}
-
 
 <script src="{{ '/assets/js/page-carousel.js' | relative_url }}"></script>

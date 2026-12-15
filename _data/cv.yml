@@ -171,10 +171,9 @@ cv:
     Languages:
       - name: Korean
         summary: "Native"
-        
+
       - name: English
         summary: "Fluent"
-
 
     Interests:
       - name: "Guidance, Navigation, and Control of Missile and Satellite Systems"

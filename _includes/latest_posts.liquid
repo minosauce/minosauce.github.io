@@ -1,4 +1,3 @@
-
 {% assign posts = site.posts %}
 {% assign posts_per_page = page.latest_posts.per_page | default: 5 %}
 
@@ -6,28 +5,17 @@
   data-posts-pagination
   data-per-page="{{ posts_per_page }}"
 >
-
   {% if posts.size > 0 %}
-
     <div class="news-list-custom posts-list-custom">
-
       {% for item in posts %}
-
         <!-- Thumbnail: manually assigned image -->
 
-        {% assign preview_image = item.img
-          | default: item.image
-          | default: item.thumbnail
-          | default: item.preview
-        %}
-
+        {% assign preview_image = item.img | default: item.image | default: item.thumbnail | default: item.preview %}
 
         <!-- Thumbnail: automatically imported from Velog -->
 
         {% if preview_image == blank %}
-
           {% if item.redirect contains 'https://velog.io/@minosauce/' %}
-
             {% assign velog_slug = item.redirect
               | remove_first: 'https://velog.io/@minosauce/'
               | split: '?'
@@ -39,11 +27,8 @@
             %}
 
             {% assign preview_image = site.data.velog_thumbnails[velog_slug] %}
-
           {% endif %}
-
         {% endif %}
-
 
         <!-- Post URL -->
 
@@ -51,20 +36,14 @@
         {% assign external_link = false %}
 
         {% if item.redirect != blank %}
-
           {% if item.redirect contains '://' %}
-
             {% assign post_url = item.redirect %}
             {% assign external_link = true %}
 
           {% else %}
-
             {% assign post_url = item.redirect | relative_url %}
-
           {% endif %}
-
         {% endif %}
-
 
         <!-- Post item -->
 
@@ -80,30 +59,24 @@
             style="display: none;"
           {% endif %}
         >
-
-
           <!-- Date -->
 
           <time
             class="news-date"
             datetime="{{ item.date | date: '%Y-%m-%d' }}"
           >
-
             <span class="news-date-main">
-              {{ item.date | date: "%b %-d," }}
+              {{ item.date | date: '%b %-d,' }}
             </span>
 
             <span class="news-date-year">
-              {{ item.date | date: "%Y" }}
+              {{ item.date | date: '%Y' }}
             </span>
-
           </time>
-
 
           <!-- Post title -->
 
           <div class="news-content">
-
             <a
               class="news-title"
               href="{{ post_url }}"
@@ -114,20 +87,15 @@
             >
               {{ item.title }}
             </a>
-
           </div>
-
 
           <!-- Thumbnail -->
 
           {% if preview_image != blank %}
-
             {% assign image_src = preview_image %}
 
             {% unless preview_image contains '://' %}
-
               {% assign image_src = preview_image | relative_url %}
-
             {% endunless %}
 
             <a
@@ -139,40 +107,27 @@
                 rel="noopener noreferrer"
               {% endif %}
             >
-
               <img
                 src="{{ image_src }}"
                 alt="{{ item.title | escape }}"
                 loading="lazy"
               >
-
             </a>
-
           {% endif %}
-
         </div>
-
       {% endfor %}
-
     </div>
-
 
     <!-- Reserve pagination space before JavaScript execution -->
 
     {% if posts.size > posts_per_page %}
-
       <nav
         class="news-pagination"
         aria-label="Posts pages"
       ></nav>
-
     {% endif %}
 
-
   {% else %}
-
     <p>No posts so far...</p>
-
   {% endif %}
-
 </div>

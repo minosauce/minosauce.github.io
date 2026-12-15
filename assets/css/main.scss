@@ -71,7 +71,6 @@ samp {
   font-family: "Courier New", Courier, monospace !important;
 }
 
-
 /* =========================================================
    Search button
    ========================================================= */
@@ -93,7 +92,6 @@ samp {
   font-size: 0.9rem;
 }
 
-
 /* =========================================================
    Publications - Vertical spacing
    ========================================================= */
@@ -107,11 +105,9 @@ samp {
   margin-bottom: 0.3rem;
 }
 
-
 /* =========================================================
    Publications - Marker geometry
    ========================================================= */
-
 
 /* ---------------------------------------------------------
    About - Publications
@@ -120,9 +116,8 @@ samp {
 
 .about-paginated-publications {
   --publication-marker-width: 1.5rem;
-  --publication-marker-gap: 2.0rem;
+  --publication-marker-gap: 2rem;
 }
-
 
 /* ---------------------------------------------------------
    Publications Page
@@ -131,7 +126,7 @@ samp {
 
 .publications-page {
   --publication-marker-width: 3.5rem;
-  --publication-marker-gap: 2.0rem;
+  --publication-marker-gap: 2rem;
 }
 
 /* =========================================================
@@ -144,19 +139,12 @@ samp {
 
 /* About */
 .about-paginated-publications ol.bibliography > li {
-  padding-left: calc(
-    var(--publication-marker-width) +
-    var(--publication-marker-gap)
-  );
+  padding-left: calc(var(--publication-marker-width) + var(--publication-marker-gap));
 }
-
 
 /* Full Publications page */
 .publications-page .pub-numbered ol.bibliography > li {
-  padding-left: calc(
-    var(--publication-marker-width) +
-    var(--publication-marker-gap)
-  );
+  padding-left: calc(var(--publication-marker-width) + var(--publication-marker-gap));
 }
 
 .publications-page .pub-numbered ol.bibliography > li::before {
@@ -202,12 +190,7 @@ samp {
 
   padding: 0.75rem 0;
 
-  border-bottom: 1px solid
-    color-mix(
-      in srgb,
-      var(--global-divider-color) 55%,
-      transparent
-    );
+  border-bottom: 1px solid color-mix(in srgb, var(--global-divider-color) 55%, transparent);
 }
 
 .news-item-no-preview {
@@ -219,7 +202,6 @@ samp {
 .news-item:last-child {
   border-bottom: none;
 }
-
 
 /* Date */
 
@@ -244,7 +226,6 @@ samp {
   display: inline;
 }
 
-
 /* News title */
 
 .news-content {
@@ -261,7 +242,6 @@ samp {
 
   overflow-wrap: anywhere;
 }
-
 
 /* Thumbnail */
 
@@ -313,7 +293,6 @@ samp {
   border-radius: 0 !important;
 }
 
-
 /* =========================================================
    News - Mobile
    ========================================================= */
@@ -342,7 +321,6 @@ samp {
       minmax(0, 1fr);
   }
 
-
   /*
    * Mobile에서는 날짜를 두 줄로 표시:
    *
@@ -366,7 +344,6 @@ samp {
     display: block;
   }
 
-
   .news-content {
     min-width: 0;
 
@@ -384,7 +361,6 @@ samp {
     overflow-wrap: anywhere;
     word-break: normal;
   }
-
 
   .news-thumbnail {
     width: 72px;
@@ -472,22 +448,15 @@ samp {
   }
 }
 
-
-
-
 /* =========================================================
    Publications - Journal / Conference divider
    ========================================================= */
-
-
 
 .conference-section {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   border-top: none !important;
 }
-
-
 
 /* =========================================================
    Project detail page
@@ -510,12 +479,10 @@ samp {
   display: none;
 }
 
-
 /* =========================================================
    Projects - Cards
    Shared between About and /projects/
    ========================================================= */
-
 
 /* =========================================================
    Card
@@ -530,7 +497,6 @@ samp {
 
   overflow: hidden;
 }
-
 
 /* =========================================================
    Project thumbnail
@@ -571,7 +537,6 @@ samp {
   margin: 0 !important;
 }
 
-
 /* =========================================================
    Thumbnail fit
    ========================================================= */
@@ -583,7 +548,6 @@ samp {
   object-position: center;
 }
 
-
 /* Diagrams / paper previews / posters */
 
 .projects .project-thumbnail-contain {
@@ -592,7 +556,6 @@ samp {
 
   padding: 0.35rem;
 }
-
 
 /* =========================================================
    Project card body
@@ -620,7 +583,6 @@ samp {
 
   overflow: hidden;
 }
-
 
 /* =========================================================
    1. Title zone
@@ -659,7 +621,6 @@ samp {
 
   text-decoration: none;
 }
-
 
 /* =========================================================
    2. Period zone
@@ -704,7 +665,6 @@ samp {
   margin: 0 0.35rem;
 }
 
-
 /* =========================================================
    3. Description zone
    ========================================================= */
@@ -736,7 +696,6 @@ samp {
   line-clamp: 2;
 }
 
-
 /* =========================================================
    GitHub
    ========================================================= */
@@ -761,7 +720,6 @@ samp {
 
   gap: 0.25rem;
 }
-
 
 /* =========================================================
    Project number badge
@@ -805,7 +763,6 @@ samp {
 
   pointer-events: none;
 }
-
 
 /* =========================================================
    Projects - Mobile
@@ -857,7 +814,6 @@ samp {
   }
 }
 
-
 /* =========================================================
    Project previous / next navigation
    ========================================================= */
@@ -906,7 +862,6 @@ samp {
   color: var(--global-theme-color);
 }
 
-
 /* =========================================================
    Project navigation - Mobile
    ========================================================= */
@@ -928,7 +883,6 @@ samp {
     font-size: 0.9rem;
   }
 }
-
 
 /* =========================================================
    Project detail - Research figures
@@ -958,7 +912,6 @@ samp {
   object-fit: contain;
 }
 
-
 /* =========================================================
    Project detail - Mobile
    ========================================================= */
@@ -970,7 +923,6 @@ samp {
     margin: 1.5rem auto;
   }
 }
-
 
 /* =========================================================
    Pagination - Layout stability
@@ -984,7 +936,6 @@ samp {
   visibility: hidden !important;
   pointer-events: none !important;
 }
-
 
 /*
  * Pagination control 자체의 높이도 일정하게 유지
@@ -1010,9 +961,6 @@ samp {
  * while the JS keeps the overall paginated list height stable.
  */
 
-
-
-
 /* =========================================================
    Publications — semi-box hybrid style
    ========================================================= */
@@ -1028,15 +976,7 @@ samp {
   background: transparent;
 
   /* 내부 여백 */
-  padding:
-    1rem
-    1.1rem
-    1rem
-    calc(
-      var(--publication-marker-width)
-      + var(--publication-marker-gap)
-      + 1rem
-    ) !important;
+  padding: 1rem 1.1rem 1rem calc(var(--publication-marker-width) + var(--publication-marker-gap) + 1rem) !important;
 
   /* 논문 사이 간격 */
   margin: 0.9rem 0 !important;
@@ -1046,7 +986,6 @@ samp {
     box-shadow 0.18s ease,
     transform 0.18s ease;
 }
-
 
 /* =========================================================
    Publication number: [J.1], [J.2], [C.1] ...
@@ -1064,7 +1003,7 @@ samp {
 
   text-align: right !important;
 
-  font-size: 1.20rem !important;
+  font-size: 1.2rem !important;
   font-weight: 500 !important;
   font-style: normal !important;
   line-height: 1.2 !important;
@@ -1076,74 +1015,48 @@ samp {
   transform: translateY(-0.08rem);
 }
 
-
 /* =========================================================
    Hover effect
    ========================================================= */
 
-.publications-page
-.pub-numbered
-ol.bibliography
-> li.publication-card-clickable:hover {
+.publications-page .pub-numbered ol.bibliography > li.publication-card-clickable:hover {
   border-color: var(--global-theme-color);
 
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.045);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.045);
 
   transform: translateY(-1px);
 }
-
 
 /* =========================================================
    Publication title
    ========================================================= */
 
-.publications-page
-.pub-numbered
-ol.bibliography
-> li
-.title {
+.publications-page .pub-numbered ol.bibliography > li .title {
   line-height: 1.4;
 }
-
 
 /* =========================================================
    Publication links
    DOI / arXiv / PDF / Bib ...
    ========================================================= */
 
-.publications-page
-.pub-numbered
-ol.bibliography
-> li
-.links {
+.publications-page .pub-numbered ol.bibliography > li .links {
   margin-top: 0.45rem;
 }
-
 
 /* =========================================================
    Mobile
    ========================================================= */
 
 @media (max-width: 576px) {
-
   .publications-page .pub-numbered ol.bibliography > li {
-    padding:
-      0.9rem
-      0.8rem
-      0.9rem
-      calc(
-        var(--publication-marker-width)
-        + var(--publication-marker-gap)
-        + 0.65rem
-      ) !important;
+    padding: 0.9rem 0.8rem 0.9rem calc(var(--publication-marker-width) + var(--publication-marker-gap) + 0.65rem) !important;
 
     margin: 0.75rem 0 !important;
 
     border-left-width: 3px;
     border-radius: 5px;
   }
-
 
   .publications-page .pub-numbered ol.bibliography > li::before {
     left: 0.55rem !important;
@@ -1158,41 +1071,25 @@ ol.bibliography
      */
     transform: translateY(-0.06rem);
   }
-
 }
 
 /* =========================================================
    Clickable publication card
    ========================================================= */
 
-.publications-page
-.pub-numbered
-ol.bibliography
-> li.publication-card-clickable {
+.publications-page .pub-numbered ol.bibliography > li.publication-card-clickable {
   cursor: pointer;
 }
-
-
-
 
 /* =========================================================
    Publications — use full card width
    ========================================================= */
 
-.publications-page
-.pub-numbered
-ol.bibliography
-> li
-.row
-> .col-sm-10 {
+.publications-page .pub-numbered ol.bibliography > li .row > .col-sm-10 {
   flex: 0 0 100% !important;
   max-width: 100% !important;
   width: 100% !important;
 }
-
-
-
-
 
 /* =========================================================
    Publications — typography
@@ -1200,28 +1097,23 @@ ol.bibliography
 
 /* 논문 제목 */
 .publications-page .pub-numbered ol.bibliography > li .title {
-  font-size: 1.20rem !important;
-  line-height: 1.20;
-  margin-bottom: 0.50rem !important;
+  font-size: 1.2rem !important;
+  line-height: 1.2;
+  margin-bottom: 0.5rem !important;
 }
 
 /* 저자 */
 .publications-page .pub-numbered ol.bibliography > li .author {
-  font-size: 1.10rem !important;
-  line-height: 1.10;
+  font-size: 1.1rem !important;
+  line-height: 1.1;
   margin-bottom: 0.25rem !important;
 }
 
 /* 저널 / 학회 / 출판정보 */
 .publications-page .pub-numbered ol.bibliography > li .periodical {
-  font-size: 1.10rem !important;
-  line-height: 1.10;
+  font-size: 1.1rem !important;
+  line-height: 1.1;
 }
-
-
-
-
-
 
 /* ==========================================
    Global alternating section backgrounds
@@ -1288,9 +1180,6 @@ html[data-theme="dark"] {
   padding-inline: 0;
 }
 
-
-
-
 /* ==========================================
    CV - Seamless Full-width Sections
    ========================================== */
@@ -1312,13 +1201,9 @@ html[data-theme="dark"] {
 }
 
 /* Dark mode - SNU logo contrast */
-html[data-theme="dark"]
-.cv-page
-.cv-org-logo[src*="/snu.png"] {
+html[data-theme="dark"] .cv-page .cv-org-logo[src*="/snu.png"] {
   filter: brightness(0) invert(1);
 }
-
-
 
 /* ==========================================
    About - Remove section divider lines
@@ -1344,34 +1229,21 @@ html[data-theme="dark"]
   display: none !important;
 }
 
-
-
-
-
 /* ==========================================
    Journal Cards - Dark Mode Contrast
    ========================================== */
 
-html[data-theme="dark"]
-.publications-page
-.journal-section
-.journal-pubs ol.bibliography > li {
+html[data-theme="dark"] .publications-page .journal-section .journal-pubs ol.bibliography > li {
   background-color: #292e36;
   border-color: #758191;
   border-left-color: var(--global-theme-color);
 }
 
 /* Hover */
-html[data-theme="dark"]
-.publications-page
-.journal-section
-.journal-pubs ol.bibliography
-> li.publication-card-clickable:hover {
+html[data-theme="dark"] .publications-page .journal-section .journal-pubs ol.bibliography > li.publication-card-clickable:hover {
   background-color: #313844;
   border-color: var(--global-theme-color);
 }
-
-
 
 /* ==========================================
    Projects - Category Title Colors
@@ -1383,11 +1255,9 @@ html[data-theme="dark"]
 }
 
 /* Dark Mode */
-html[data-theme="dark"]
-.projects .section-band > h2.category {
+html[data-theme="dark"] .projects .section-band > h2.category {
   color: #ffffff !important;
 }
-
 
 /* ==========================================
    CV & Publications - Remove Section Dividers
@@ -1417,9 +1287,6 @@ html[data-theme="dark"]
   display: none !important;
 }
 
-
-
-
 /* ==========================================
    CV - Remove Organization Divider Lines
    ========================================== */
@@ -1433,10 +1300,6 @@ html[data-theme="dark"]
   border-bottom: none !important;
 }
 
-
-
-
-
 /* Publications - Compact mobile cards */
 
 @media (max-width: 576px) {
@@ -1445,13 +1308,11 @@ html[data-theme="dark"]
     --publication-marker-gap: 0.3rem;
   }
 
-  .publications-page .pub-numbered
-  ol.bibliography > li {
+  .publications-page .pub-numbered ol.bibliography > li {
     padding: 0.75rem 0.6rem 0.75rem 3.5rem !important;
   }
 
-  .publications-page .pub-numbered
-  ol.bibliography > li::before {
+  .publications-page .pub-numbered ol.bibliography > li::before {
     left: 0.35rem !important;
     top: 0.8rem !important;
     width: 2.5rem !important;
@@ -1459,16 +1320,10 @@ html[data-theme="dark"]
   }
 }
 
-
-
 /* =========================================================
    About - Posts pagination dividers
    ========================================================= */
 
-.about-page
-.posts-list-custom
-> .posts-item:not([hidden]):not(
-  :has(~ .posts-item:not([hidden]))
-) {
+.about-page .posts-list-custom > .posts-item:not([hidden]):not(:has(~ .posts-item:not([hidden]))) {
   border-bottom: none;
 }

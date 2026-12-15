@@ -14,8 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
    ========================================================= */
 
 function initializePageCarousels() {
-  const carousels =
-    document.querySelectorAll("[data-page-carousel]");
+  const carousels = document.querySelectorAll("[data-page-carousel]");
 
   carousels.forEach((carousel) => {
     initializePageCarousel(carousel);
@@ -23,32 +22,15 @@ function initializePageCarousels() {
 }
 
 function initializePageCarousel(carousel) {
-  const source =
-    carousel.querySelector(
-      "[data-page-carousel-source]",
-    );
+  const source = carousel.querySelector("[data-page-carousel-source]");
 
-  const track =
-    carousel.querySelector(
-      "[data-page-carousel-track]",
-    );
+  const track = carousel.querySelector("[data-page-carousel-track]");
 
-  const previousButton =
-    carousel.querySelector(
-      ".page-carousel-prev",
-    );
+  const previousButton = carousel.querySelector(".page-carousel-prev");
 
-  const nextButton =
-    carousel.querySelector(
-      ".page-carousel-next",
-    );
+  const nextButton = carousel.querySelector(".page-carousel-next");
 
-  if (
-    !source ||
-    !track ||
-    !previousButton ||
-    !nextButton
-  ) {
+  if (!source || !track || !previousButton || !nextButton) {
     return;
   }
 
@@ -91,10 +73,7 @@ function initializePageCarousel(carousel) {
   function buildPages(force = false) {
     const layout = getLayout();
 
-    if (
-      !force &&
-      layout.name === currentLayout
-    ) {
+    if (!force && layout.name === currentLayout) {
       return;
     }
 
@@ -106,28 +85,16 @@ function initializePageCarousel(carousel) {
      */
     track.innerHTML = "";
 
-    for (
-      let index = 0;
-      index < items.length;
-      index += layout.itemsPerPage
-    ) {
-      const page =
-        document.createElement("div");
+    for (let index = 0; index < items.length; index += layout.itemsPerPage) {
+      const page = document.createElement("div");
 
-      page.className =
-        "page-carousel-page";
+      page.className = "page-carousel-page";
 
-      const grid =
-        document.createElement("div");
+      const grid = document.createElement("div");
 
-      grid.className =
-        "page-carousel-page-grid";
+      grid.className = "page-carousel-page-grid";
 
-      const pageItems =
-        items.slice(
-          index,
-          index + layout.itemsPerPage,
-        );
+      const pageItems = items.slice(index, index + layout.itemsPerPage);
 
       pageItems.forEach((item) => {
         grid.appendChild(item);
@@ -139,9 +106,7 @@ function initializePageCarousel(carousel) {
 
     track.scrollLeft = 0;
 
-    requestAnimationFrame(
-      updateButtons,
-    );
+    requestAnimationFrame(updateButtons);
   }
 
   /* =======================================================
@@ -149,28 +114,17 @@ function initializePageCarousel(carousel) {
      ======================================================= */
 
   function getScrollAmount() {
-    const page =
-      track.querySelector(
-        ".page-carousel-page",
-      );
+    const page = track.querySelector(".page-carousel-page");
 
     if (!page) {
       return track.clientWidth;
     }
 
-    const trackStyle =
-      window.getComputedStyle(track);
+    const trackStyle = window.getComputedStyle(track);
 
-    const gap =
-      parseFloat(
-        trackStyle.columnGap ||
-          trackStyle.gap,
-      ) || 0;
+    const gap = parseFloat(trackStyle.columnGap || trackStyle.gap) || 0;
 
-    return (
-      page.getBoundingClientRect().width +
-      gap
-    );
+    return page.getBoundingClientRect().width + gap;
   }
 
   /* =======================================================
@@ -178,18 +132,11 @@ function initializePageCarousel(carousel) {
      ======================================================= */
 
   function updateButtons() {
-    const pages =
-      track.querySelectorAll(
-        ".page-carousel-page",
-      );
+    const pages = track.querySelectorAll(".page-carousel-page");
 
-    const hasMultiplePages =
-      pages.length > 1;
+    const hasMultiplePages = pages.length > 1;
 
-    carousel.classList.toggle(
-      "no-scroll",
-      !hasMultiplePages,
-    );
+    carousel.classList.toggle("no-scroll", !hasMultiplePages);
 
     if (!hasMultiplePages) {
       previousButton.disabled = true;
@@ -197,57 +144,42 @@ function initializePageCarousel(carousel) {
       return;
     }
 
-    const maxScrollLeft =
-      track.scrollWidth -
-      track.clientWidth;
+    const maxScrollLeft = track.scrollWidth - track.clientWidth;
 
-    previousButton.disabled =
-      track.scrollLeft <= 3;
+    previousButton.disabled = track.scrollLeft <= 3;
 
-    nextButton.disabled =
-      track.scrollLeft >=
-      maxScrollLeft - 3;
+    nextButton.disabled = track.scrollLeft >= maxScrollLeft - 3;
   }
 
   /* =======================================================
      Previous
      ======================================================= */
 
-  previousButton.addEventListener(
-    "click",
-    () => {
-      track.scrollBy({
-        left: -getScrollAmount(),
-        behavior: "smooth",
-      });
-    },
-  );
+  previousButton.addEventListener("click", () => {
+    track.scrollBy({
+      left: -getScrollAmount(),
+      behavior: "smooth",
+    });
+  });
 
   /* =======================================================
      Next
      ======================================================= */
 
-  nextButton.addEventListener(
-    "click",
-    () => {
-      track.scrollBy({
-        left: getScrollAmount(),
-        behavior: "smooth",
-      });
-    },
-  );
+  nextButton.addEventListener("click", () => {
+    track.scrollBy({
+      left: getScrollAmount(),
+      behavior: "smooth",
+    });
+  });
 
   /* =======================================================
      Native mobile swipe / track scroll
      ======================================================= */
 
-  track.addEventListener(
-    "scroll",
-    updateButtons,
-    {
-      passive: true,
-    },
-  );
+  track.addEventListener("scroll", updateButtons, {
+    passive: true,
+  });
 
   /* =======================================================
      Responsive rebuild
@@ -255,16 +187,13 @@ function initializePageCarousel(carousel) {
 
   let resizeTimer;
 
-  window.addEventListener(
-    "resize",
-    () => {
-      clearTimeout(resizeTimer);
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
 
-      resizeTimer = setTimeout(() => {
-        buildPages();
-      }, 150);
-    },
-  );
+    resizeTimer = setTimeout(() => {
+      buildPages();
+    }, 150);
+  });
 
   /* =======================================================
      Initial build

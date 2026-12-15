@@ -12,7 +12,6 @@
    One card at a time + horizontal swipe
    ========================================================= */
 
-
 /* =========================================================
    Base
    ========================================================= */
@@ -25,13 +24,11 @@
   margin: 0 0 2.75rem;
 }
 
-
 /* Source elements are used by JavaScript only */
 
 .page-carousel-source[hidden] {
   display: none !important;
 }
-
 
 /* =========================================================
    Carousel track
@@ -66,7 +63,6 @@
   display: none;
 }
 
-
 /* =========================================================
    One page
    ========================================================= */
@@ -80,7 +76,6 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-
 
 /* =========================================================
    Page grid
@@ -96,18 +91,14 @@
   align-items: stretch;
 }
 
-
 /* =========================================================
    Projects
    Desktop: 3 columns x 2 rows
    ========================================================= */
 
-.page-project-carousel
-  .page-carousel-page-grid {
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+.page-project-carousel .page-carousel-page-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-
 
 .page-project-item {
   display: flex;
@@ -136,18 +127,14 @@
   height: 100%;
 }
 
-
 /* =========================================================
    Repositories
    Desktop: 2 columns x 3 rows
    ========================================================= */
 
-.page-repository-carousel
-  .page-carousel-page-grid {
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+.page-repository-carousel .page-carousel-page-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-
 
 .page-repository-item {
   min-width: 0;
@@ -178,7 +165,6 @@
   height: auto;
 }
 
-
 /* =========================================================
    Navigation arrows
    ========================================================= */
@@ -201,13 +187,11 @@
   color: var(--global-text-color);
   background: var(--global-bg-color);
 
-  border: 1px solid
-    var(--global-divider-color);
+  border: 1px solid var(--global-divider-color);
 
   border-radius: 50%;
 
-  box-shadow:
-    0 3px 12px rgb(0 0 0 / 18%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 18%);
 
   font-family: Arial, sans-serif;
   font-size: 1.8rem;
@@ -225,7 +209,6 @@
     transform 0.15s ease;
 }
 
-
 .page-carousel-prev {
   left: -20px;
 }
@@ -234,17 +217,13 @@
   right: -20px;
 }
 
-
 .page-carousel-arrow:hover:not(:disabled) {
   color: var(--global-theme-color);
 
-  border-color:
-    var(--global-theme-color);
+  border-color: var(--global-theme-color);
 
-  transform:
-    translateY(-50%) scale(1.06);
+  transform: translateY(-50%) scale(1.06);
 }
-
 
 .page-carousel-arrow:disabled {
   opacity: 0.18;
@@ -254,14 +233,11 @@
   transform: translateY(-50%);
 }
 
-
 /* One page only */
 
-.page-carousel.no-scroll
-  .page-carousel-arrow {
+.page-carousel.no-scroll .page-carousel-arrow {
   display: none;
 }
-
 
 /* =========================================================
    Repository section spacing
@@ -273,19 +249,15 @@
   margin-bottom: 3rem;
 }
 
-.repository-carousel-section
-  + .repository-carousel-section {
+.repository-carousel-section + .repository-carousel-section {
   margin-top: 2rem;
 }
-
 
 /* =========================================================
    Tablet
    ========================================================= */
 
-@media (max-width: 991px)
-  and (min-width: 577px) {
-
+@media (max-width: 991px) and (min-width: 577px) {
   .page-carousel-page-grid {
     gap: 1.25rem;
   }
@@ -295,15 +267,11 @@
    * but displayed as 2 columns.
    */
 
-  .page-project-carousel
-    .page-carousel-page-grid,
-  .page-repository-carousel
-    .page-carousel-page-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+  .page-project-carousel .page-carousel-page-grid,
+  .page-repository-carousel .page-carousel-page-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
 
 /* =========================================================
    Mobile
@@ -311,11 +279,9 @@
    ========================================================= */
 
 @media (max-width: 576px) {
-
   .page-carousel {
     overflow: visible;
   }
-
 
   /*
    * Native horizontal swipe.
@@ -339,7 +305,6 @@
     -webkit-overflow-scrolling: touch;
   }
 
-
   /*
    * Each JS-generated page contains exactly
    * one Project or Repository.
@@ -352,16 +317,12 @@
     min-width: 88%;
   }
 
-
-  .page-project-carousel
-    .page-carousel-page-grid,
-  .page-repository-carousel
-    .page-carousel-page-grid {
+  .page-project-carousel .page-carousel-page-grid,
+  .page-repository-carousel .page-carousel-page-grid {
     grid-template-columns: 1fr;
 
     gap: 0;
   }
-
 
   /*
    * Mobile = swipe first.
@@ -371,7 +332,6 @@
   .page-carousel-arrow {
     display: none;
   }
-
 
   .repository-carousel-section {
     margin-bottom: 2.25rem;
