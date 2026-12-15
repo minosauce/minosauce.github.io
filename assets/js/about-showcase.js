@@ -15,7 +15,7 @@ function initializeAboutShowcase() {
 if (document.readyState === "loading") {
   document.addEventListener(
     "DOMContentLoaded",
-    ,
+    initializeAboutShowcase,
     { once: true },
   );
 } else {
