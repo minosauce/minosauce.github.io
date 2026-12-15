@@ -394,3 +394,20 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
 > .about-publication-pagination {
   display: none;
 }
+
+/* =========================================================
+   About - Publication Pagination Spacing
+   ========================================================= */
+
+.about-page .about-publication-pagination {
+  margin-top: 0.6rem;
+  margin-bottom: 0.4rem;
+  min-height: 34px;
+}
+
+@media (max-width: 576px) {
+  .about-page .about-publication-pagination {
+    margin-top: 0.6rem;
+    min-height: 32px;
+  }
+}
