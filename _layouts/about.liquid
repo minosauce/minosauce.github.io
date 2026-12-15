@@ -61,29 +61,36 @@ layout: default
       {{ content }}
     </div>
 
-    <!-- News -->
-    {% if page.announcements and page.announcements.enabled %}
-    
-      <link
-        rel="stylesheet"
-        href="{{ '/assets/css/news-pagination.css' | relative_url }}"
-      >
-    
-      <h2 class="home-section-title">
-        <a
-          href="{{ '/news/' | relative_url }}"
-          style="color: inherit"
-        >
-          News
-        </a>
-      </h2>
-    
-      {% include news.liquid per_page=5 %}
-    
-      <script src="{{ '/assets/js/news-pagination.js' | relative_url }}"></script>
-    
-    {% endif %}
 
+   <!-- News -->
+
+{% if page.announcements and page.announcements.enabled %}
+
+  <link
+    rel="stylesheet"
+    href="{{ '/assets/css/news-pagination.css' | relative_url }}"
+  >
+
+  <section class="about-news-band">
+
+    <h2 class="home-section-title">
+      <a
+        href="{{ '/news/' | relative_url }}"
+        style="color: inherit"
+      >
+        News
+      </a>
+    </h2>
+
+    {% include news.liquid per_page=5 %}
+
+  </section>
+
+  <script
+    src="{{ '/assets/js/news-pagination.js' | relative_url }}"
+  ></script>
+
+{% endif %}
 
 
     <!-- Latest posts -->
