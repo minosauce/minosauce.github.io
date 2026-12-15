@@ -375,6 +375,7 @@
 
 .about-page .about-publication-block,
 .about-page .about-carousel-section,
+.about-page .about-news-band,
 .about-page .about-posts-band {
   display: flow-root;
   width: 100%;
