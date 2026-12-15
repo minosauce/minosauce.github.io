@@ -8,7 +8,6 @@
    ========================================================= */
 
 function initializeAboutShowcase() {
-  removeAboutConferenceInPrefix();
   initializeAboutPublicationPagination();
   initializeAboutCarousels();
 }
@@ -16,7 +15,7 @@ function initializeAboutShowcase() {
 if (document.readyState === "loading") {
   document.addEventListener(
     "DOMContentLoaded",
-    initializeAboutShowcase,
+    ,
     { once: true },
   );
 } else {
