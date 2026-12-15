@@ -507,3 +507,18 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
 .about-page .about-paginated-publications .badges {
   display: none !important;
 }
+
+
+/* =========================================================
+   About - Profile Bottom Spacing
+   ========================================================= */
+
+.about-page .profile .more-info {
+  padding-bottom: 1.5rem;
+}
+
+@media (max-width: 576px) {
+  .about-page .profile .more-info {
+    padding-bottom: 1.25rem;
+  }
+}
