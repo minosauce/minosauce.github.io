@@ -420,7 +420,7 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
 .about-page .about-paginated-publications {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: stretch;
   box-sizing: border-box;
 
