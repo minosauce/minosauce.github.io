@@ -84,10 +84,6 @@
   font-weight: 600;
 }
 
-.about-publication-pagination .pagination-arrow {
-  font-size: 1.35rem;
-}
-
 .about-publication-pagination button:disabled {
   opacity: 0.25;
   cursor: default;
@@ -320,10 +316,6 @@
     height: 32px;
 
     font-size: 0.9rem;
-  }
-
-  .about-publication-pagination .pagination-arrow {
-    font-size: 1.25rem;
   }
 }
 
