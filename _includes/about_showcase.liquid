@@ -20,12 +20,20 @@
   </h2>
 
   <div
-    class="publications home-publications about-paginated-publications"
-    data-publication-pagination
-    data-per-page="5"
-  >
-    {% bibliography --query @*[status!=review] %}
-  </div>
+  class="publications home-publications about-paginated-publications"
+  data-publication-pagination
+  data-per-page="5"
+>
+  {% bibliography --query @*[status!=review] %}
+
+  <!-- Reserve pagination space before JavaScript execution -->
+
+  <nav
+    class="about-publication-pagination"
+    aria-label="Publication pages"
+  ></nav>
+
+</div>
 
 </section>
 
