@@ -411,3 +411,53 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
     min-height: 32px;
   }
 }
+
+
+/* =========================================================
+   About - Publications Stable Container Layout
+   ========================================================= */
+
+.about-page .about-paginated-publications {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  box-sizing: border-box;
+
+  width: 100%;
+}
+
+
+/* Keep publications at their natural height */
+
+.about-page
+.about-paginated-publications
+> ol.bibliography:not(.pagination-measurement-clone) {
+  display: flow-root !important;
+  flex: 0 0 auto;
+
+  min-height: 0 !important;
+}
+
+
+/* Keep pagination directly below the publication list */
+
+.about-page
+.about-paginated-publications
+> .about-publication-pagination {
+  flex: 0 0 auto;
+
+  margin-top: 0.6rem;
+  margin-bottom: 0.4rem;
+
+  min-height: 34px;
+}
+
+
+@media (max-width: 576px) {
+  .about-page
+  .about-paginated-publications
+  > .about-publication-pagination {
+    min-height: 32px;
+  }
+}
