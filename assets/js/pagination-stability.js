@@ -28,34 +28,6 @@ function initializePaginationStability() {
      About - Publications
      ======================================================= */
 
-  document
-    .querySelectorAll(
-      "[data-publication-pagination]",
-    )
-    .forEach((container) => {
-      const list =
-        container.querySelector(
-          "ol.bibliography",
-        );
-
-      if (!list) {
-        return;
-      }
-
-      targets.push({
-        type: "publication",
-
-        list,
-
-        itemSelector:
-          ":scope > li",
-
-        perPage:
-          Number(
-            container.dataset.perPage,
-          ) || 5,
-      });
-    });
 
 
   /* =======================================================
