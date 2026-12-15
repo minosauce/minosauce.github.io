@@ -48,7 +48,6 @@
   font-size: 1.35rem;
 }
 
-
 /* =========================================================
    About page
    ========================================================= */
@@ -104,7 +103,6 @@
   font-weight: 700 !important;
 }
 
-
 /* =========================================================
    About - News / Posts dates
    Same typography on desktop and mobile
@@ -128,20 +126,13 @@
   padding-bottom: 1.2rem !important;
 }
 
-
 /* =========================================================
    About - Name
    ========================================================= */
 
 .about-page .post-title {
-  font-family:
-    "Times New Roman",
-    Times,
-    "AppleMyungjo",
-    "Noto Serif KR",
-    serif !important;
+  font-family: "Times New Roman", Times, "AppleMyungjo", "Noto Serif KR", serif !important;
 }
-
 
 /* =========================================================
    About - Publication bullet markers
@@ -151,10 +142,7 @@
 .about-page .home-publications ol.bibliography > li {
   position: relative;
 
-  padding-left: calc(
-    var(--publication-marker-width) +
-    var(--publication-marker-gap)
-  ) !important;
+  padding-left: calc(var(--publication-marker-width) + var(--publication-marker-gap)) !important;
 
   margin-top: 0.35rem;
   margin-bottom: 1.35rem;

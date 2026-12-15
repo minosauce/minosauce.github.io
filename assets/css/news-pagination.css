@@ -15,7 +15,6 @@
   margin-bottom: 0.5rem;
 }
 
-
 /* =========================================================
    Pagination buttons
    ========================================================= */
@@ -49,7 +48,6 @@
     opacity 0.15s ease;
 }
 
-
 /* =========================================================
    Hover
    ========================================================= */
@@ -57,14 +55,8 @@
 .news-pagination button:hover:not(:disabled) {
   color: var(--global-theme-color);
 
-  background:
-    color-mix(
-      in srgb,
-      var(--global-theme-color) 10%,
-      transparent
-    );
+  background: color-mix(in srgb, var(--global-theme-color) 10%, transparent);
 }
-
 
 /* =========================================================
    Current page
@@ -73,12 +65,10 @@
 .news-pagination button.active {
   color: #fff;
 
-  background:
-    var(--global-theme-color);
+  background: var(--global-theme-color);
 
   font-weight: 600;
 }
-
 
 /* =========================================================
    Previous / Next
@@ -87,7 +77,6 @@
 .news-pagination-arrow {
   font-size: 1.35rem !important;
 }
-
 
 /* =========================================================
    Disabled
@@ -98,7 +87,6 @@
 
   cursor: default;
 }
-
 
 /* =========================================================
    Mobile
