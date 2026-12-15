@@ -522,3 +522,12 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
     padding-bottom: 1.25rem;
   }
 }
+
+
+/* =========================================================
+   About - Hide Conference Prefix
+   ========================================================= */
+
+.about-page .about-publication-block .conference-in-prefix {
+  display: none !important;
+}
