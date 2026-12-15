@@ -342,16 +342,14 @@ document
       "important",
     );
 
-    /*
-     * 기존 space-between CSS가
-     * clone 측정에 영향을 주지 않도록
-     * 일반 block layout으로 측정.
-     */
+    
     clone.style.setProperty(
-      "display",
-      "block",
-      "important",
-    );
+  "display",
+  list.closest("[data-publication-pagination]")
+    ? "flow-root"
+    : "block",
+  "important",
+);
 
     clone.style.setProperty(
       "z-index",
