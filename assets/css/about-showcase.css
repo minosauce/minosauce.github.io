@@ -84,10 +84,6 @@
   font-weight: 600;
 }
 
-.about-publication-pagination .pagination-arrow {
-  font-size: 1.35rem;
-}
-
 .about-publication-pagination button:disabled {
   opacity: 0.25;
   cursor: default;
@@ -321,10 +317,6 @@
 
     font-size: 0.9rem;
   }
-
-  .about-publication-pagination .pagination-arrow {
-    font-size: 1.25rem;
-  }
 }
 
 
@@ -460,4 +452,13 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
   > .about-publication-pagination {
     min-height: 32px;
   }
+}
+
+
+/* =========================================================
+   About - Hide Publication Links and Badges
+   ========================================================= */
+
+.about-page .about-paginated-publications .links {
+  display: none !important;
 }
