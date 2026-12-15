@@ -28,7 +28,25 @@ function initializePaginationStability() {
      About - Publications
      ======================================================= */
 
+document
+  .querySelectorAll("[data-publication-pagination]")
+  .forEach((container) => {
+    const list = container.querySelector("ol.bibliography");
 
+    if (!list) {
+      return;
+    }
+
+    targets.push({
+      type: "publication",
+
+      list,
+
+      itemSelector: ":scope > li",
+
+      perPage: Number(container.dataset.perPage) || 5,
+    });
+  });
 
   /* =======================================================
      Full Publications Page
@@ -526,104 +544,95 @@ document
      Publications stability
      ======================================================= */
 
-  function stabilizePublications(
+   /* =======================================================
+   Publications stability
+   ======================================================= */
+
+function stabilizePublications(
+  list,
+  itemSelector,
+  perPage,
+) {
+  const aboutContainer = list.closest(
+    "[data-publication-pagination]",
+  );
+
+  // Reset previous layout settings.
+  resetPublicationLayout(list, itemSelector);
+
+  if (aboutContainer) {
+    aboutContainer.style.removeProperty("min-height");
+  }
+
+  const liveItems = Array.from(
+    list.querySelectorAll(itemSelector),
+  );
+
+  // No pagination required.
+  if (liveItems.length <= perPage) {
+    return;
+  }
+
+  // Measure the tallest publication page.
+  const maximumPageHeight = measureTallestPage(
     list,
     itemSelector,
     perPage,
-  ) {
-    /*
-     * 이전 virtual slot 관련 inline CSS
-     * 전부 제거.
-     */
-    resetPublicationLayout(
-      list,
-      itemSelector,
-    );
+  );
 
-
-    const liveItems =
-      Array.from(
-        list.querySelectorAll(
-          itemSelector,
-        ),
-      );
-
-
-    /*
-     * 전체 논문 수가 5개 이하라면
-     * pagination도 없으므로
-     * 높이 고정 자체가 필요 없다.
-     */
-    if (
-      liveItems.length <= perPage
-    ) {
-      return;
-    }
-
-
-    const maximumPageHeight =
-      measureTallestPage(
-        list,
-        itemSelector,
-        perPage,
-      );
-
-
-    if (
-      maximumPageHeight <= 0
-    ) {
-      return;
-    }
-
-
-    /*
-     * 중요:
-     *
-     * space-between을 사용하지 않는다.
-     *
-     * publication은 원래 document flow대로
-     * 위에서 아래로 자연스럽게 배치한다.
-     */
-    list.style.setProperty(
-      "display",
-      "block",
-      "important",
-    );
-
-
-    /*
-     * 가장 높은 페이지의 전체 높이만
-     * min-height로 확보한다.
-     *
-     * 예:
-     *
-     * 5개 페이지
-     *
-     * [논문]
-     * [논문]
-     * [논문]
-     * [논문]
-     * [논문]
-     *
-     *
-     * 3개 페이지
-     *
-     * [논문]
-     * [논문]
-     * [논문]
-     *
-     * [빈 공간]
-     * [빈 공간]
-     *
-     *
-     * 실제 논문 사이 간격은 동일하게 유지된다.
-     */
-    list.style.setProperty(
-      "min-height",
-      `${maximumPageHeight}px`,
-    );
+  if (maximumPageHeight <= 0) {
+    return;
   }
 
+  /* =====================================================
+     About - Publications
+
+     Reserve the remaining space BELOW pagination.
+     ===================================================== */
+
+  if (aboutContainer) {
+    const currentListHeight =
+      list.getBoundingClientRect().height;
+
+    const currentContainerHeight =
+      aboutContainer.getBoundingClientRect().height;
+
+    const remainingHeight = Math.max(
+      0,
+      maximumPageHeight - currentListHeight,
+    );
+
+    const minimumContainerHeight = Math.ceil(
+      currentContainerHeight + remainingHeight,
+    );
+
+    aboutContainer.style.setProperty(
+      "min-height",
+      `${minimumContainerHeight}px`,
+    );
+
+    return;
+  }
+
+  /* =====================================================
+     Full Publications page
+
+     Preserve the existing layout behavior.
+     ===================================================== */
+
+  list.style.setProperty(
+    "display",
+    "block",
+    "important",
+  );
+
+  list.style.setProperty(
+    "min-height",
+    `${maximumPageHeight}px`,
+  );
+}
+
+   
 
   /* =======================================================
      News stability
