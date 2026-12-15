@@ -300,7 +300,7 @@ function initializeAboutPublicationPagination() {
       nextButton.disabled =
         currentPage ===
         totalPages;
-
+    }
 
    
 
