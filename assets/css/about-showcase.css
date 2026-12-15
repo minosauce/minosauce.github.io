@@ -374,3 +374,23 @@
     padding-bottom: 1.5rem;
   }
 }
+
+/* =========================================================
+   About - Publications Initial Pagination
+   Prevent layout flash before JavaScript initialization
+   ========================================================= */
+
+.about-page
+.about-paginated-publications:not([data-pagination-initialized="true"])
+ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
+  display: none !important;
+}
+
+
+/* Hide pagination placeholder when unnecessary */
+
+.about-page
+.about-paginated-publications:not(:has(ol.bibliography > li:nth-child(6)))
+> .about-publication-pagination {
+  display: none;
+}
