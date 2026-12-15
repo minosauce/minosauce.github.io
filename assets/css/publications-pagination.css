@@ -433,3 +433,49 @@
   content: "*";
   font-weight: 700;
 }
+
+/* =========================================================
+   Publications - Unified Section Spacing
+   ========================================================= */
+
+.publications-page {
+  --section-padding: 1.75rem;
+  --section-heading-gap: 1rem;
+}
+
+/* Unified section spacing */
+
+.publications-page > .publication-section {
+  display: flow-root;
+
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+
+  padding-top: var(--section-padding) !important;
+  padding-bottom: var(--section-padding) !important;
+}
+
+/* Unified heading position */
+
+.publications-page > .publication-section > h2 {
+  margin-top: 0 !important;
+  margin-bottom: var(--section-heading-gap) !important;
+
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Preserve spacing below the search box */
+
+.publications-page > .under-review-section {
+  margin-top: var(--section-padding) !important;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+  .publications-page {
+    --section-padding: 1.25rem;
+    --section-heading-gap: 0.8rem;
+  }
+}
