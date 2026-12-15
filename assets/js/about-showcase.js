@@ -121,7 +121,8 @@ function initializeAboutPublicationPagination() {
        ===================================================== */
 
     const pagination =
-      document.createElement("nav");
+  section.querySelector(".about-publication-pagination") ||
+  document.createElement("nav");
 
     pagination.className =
       "about-publication-pagination";
