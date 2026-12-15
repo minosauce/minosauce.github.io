@@ -360,20 +360,56 @@
   font-weight: 700;
 }
 
+
 /* =========================================================
-   About - Projects Bottom Spacing
+   About - Unified Section Spacing
    ========================================================= */
 
-.about-page .about-carousel-section:has(.about-project-carousel) {
-  padding-bottom: 3rem;
+.about-page {
+  --about-section-padding: 1.75rem;
+  --about-heading-gap: 1rem;
 }
 
+
+/* All sections use the same vertical spacing */
+
+.about-page .about-publication-block,
+.about-page .about-carousel-section,
+.about-page .about-news-band,
+.about-page .about-posts-band {
+  display: flow-root;
+  width: 100%;
+
+  padding-top: var(--about-section-padding) !important;
+  padding-bottom: var(--about-section-padding) !important;
+
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+
+/* Unified section title position */
+
+.about-page h2.home-section-title {
+  margin-top: 0 !important;
+  margin-bottom: var(--about-heading-gap) !important;
+
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+
+  text-align: left;
+}
+
+
+/* Mobile */
 
 @media (max-width: 576px) {
-  .about-page .about-carousel-section:has(.about-project-carousel) {
-    padding-bottom: 1.5rem;
+  .about-page {
+    --about-section-padding: 1.25rem;
+    --about-heading-gap: 0.8rem;
   }
 }
+
 
 /* =========================================================
    About - Publications Initial Pagination
