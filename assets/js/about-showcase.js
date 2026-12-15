@@ -302,26 +302,7 @@ function initializeAboutPublicationPagination() {
         totalPages;
 
 
-      /*
-       * pagination 클릭 후
-       * Publications 제목 부근으로 이동
-       */
-      if (shouldScroll) {
-        const publicationBlock =
-          section.closest(
-            ".about-publication-block",
-          );
-
-        const scrollTarget =
-          publicationBlock ||
-          section;
-
-        scrollTarget.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }
-    }
+   
 
 
     /* =====================================================
