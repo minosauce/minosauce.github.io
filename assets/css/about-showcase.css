@@ -461,3 +461,13 @@ ol.bibliography:not(.pagination-measurement-clone) > li:nth-child(n+6) {
     min-height: 32px;
   }
 }
+
+
+/* =========================================================
+   About - Hide Publication Links and Badges
+   ========================================================= */
+
+.about-page .about-paginated-publications .links,
+.about-page .about-paginated-publications .badges {
+  display: none !important;
+}
