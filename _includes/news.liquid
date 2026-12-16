@@ -122,5 +122,11 @@
 </div>
 
 {% if news_per_page > 0 %}
+  {% if news_items.size > news_per_page %}
+    <nav
+      class="news-pagination"
+      aria-label="News pages"
+    ></nav>
+  {% endif %}
   </div>
 {% endif %}
