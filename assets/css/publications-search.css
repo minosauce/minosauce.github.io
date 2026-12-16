@@ -1,0 +1,481 @@
+/* =========================================================
+   Journal / Conference publication labels
+   ========================================================= */
+
+.pub-numbered ol.bibliography {
+  list-style: none !important;
+  padding-left: 0 !important;
+}
+
+.pub-numbered ol.bibliography > li {
+  position: relative;
+}
+
+/* =========================================================
+   Publication numbering
+   [J.1], [J.2], [C.1], [C.2] ...
+   ========================================================= */
+
+.pub-numbered ol.bibliography {
+  list-style: none !important;
+  padding-left: 0 !important;
+}
+
+/* ---------------------------------------------------------
+   각 publication
+   --------------------------------------------------------- */
+
+.pub-numbered ol.bibliography > li {
+  position: relative;
+
+  /*
+   * 번호 영역 + 번호와 제목 사이 간격
+   */
+  padding-left: 6rem !important;
+}
+
+/* ---------------------------------------------------------
+   [J.n] / [C.n]
+   --------------------------------------------------------- */
+
+.pub-numbered ol.bibliography > li::before {
+  content: attr(data-publication-label);
+
+  position: absolute;
+
+  /*
+   * publication 제목의 첫 줄과 정확하게 맞춤
+   */
+  top: 0;
+  left: 0;
+
+  width: 4.5rem;
+
+  text-align: right;
+
+  /*
+   * 번호는 일반체
+   */
+  font-weight: 400 !important;
+  font-style: normal !important;
+
+  font-size: inherit;
+  line-height: inherit;
+
+  color: var(--global-text-color);
+}
+
+/* ---------------------------------------------------------
+   Publication title
+   --------------------------------------------------------- */
+
+.pub-numbered ol.bibliography > li .title {
+  /*
+   * 논문 제목은 Bold
+   */
+  font-weight: 700 !important;
+
+  /*
+   * 번호와 첫 줄 높이를 정확하게 맞추기 위해
+   * 불필요한 상단 여백 제거
+   */
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+
+  line-height: inherit;
+}
+
+/* =========================================================
+   Publications page pagination
+   ========================================================= */
+
+/* Hide publications outside current page */
+
+.publication-page-hidden {
+  display: none !important;
+}
+
+/*
+ * If a page contains no publication from a section,
+ * hide that section heading as well.
+ */
+
+.publication-section-hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   Pagination
+   ========================================================= */
+
+.publications-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.75rem;
+
+  width: 100%;
+
+  margin-top: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+/* =========================================================
+   Number buttons
+   ========================================================= */
+
+.publications-pagination-button,
+.publications-pagination-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--global-text-color);
+  background: transparent;
+
+  border: none;
+  border-radius: 50%;
+
+  font-family: "Times New Roman", Times, serif;
+
+  font-size: 1rem;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+/* Active page */
+
+.publications-pagination-button.active {
+  color: #fff;
+
+  background-color: var(--global-theme-color);
+}
+
+/* Hover */
+
+.publications-pagination-button:hover:not(.active),
+.publications-pagination-arrow:hover:not(:disabled) {
+  color: var(--global-theme-color);
+}
+
+/* Previous / next arrows */
+
+.publications-pagination-arrow {
+  font-size: 1.65rem;
+}
+
+/* Disabled arrow */
+
+.publications-pagination-arrow:disabled {
+  opacity: 0.25;
+
+  cursor: default;
+}
+
+/* Ellipsis */
+
+.publications-pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 24px;
+  height: 42px;
+
+  color: var(--global-text-color);
+
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* =========================================================
+   Mobile
+   ========================================================= */
+
+@media (max-width: 576px) {
+  .publications-pagination {
+    gap: 0.35rem;
+
+    margin-top: 2rem;
+  }
+
+  .publications-pagination-button,
+  .publications-pagination-arrow {
+    width: 36px;
+    height: 36px;
+
+    font-size: 0.95rem;
+  }
+
+  .publications-pagination-arrow {
+    font-size: 1.5rem;
+  }
+
+  .publications-pagination-ellipsis {
+    min-width: 18px;
+    height: 36px;
+  }
+}
+
+/* ============================================================
+   Under Review
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Search box -> Under Review
+   ------------------------------------------------------------ */
+
+.publications-page .under-review-section {
+  margin-top: 3.5rem;
+}
+
+/* ------------------------------------------------------------
+   Under Review heading -> publications
+   ------------------------------------------------------------ */
+
+.publications-page .under-review-section h2 {
+  margin-bottom: 2.5rem;
+}
+
+/* ------------------------------------------------------------
+   Under Review -> Journal
+   ------------------------------------------------------------ */
+
+.publications-page .journal-section {
+  margin-top: 4.5rem;
+}
+
+/* ============================================================
+   Under Review numbering
+   Reuse the exact same publication layout as Journal.
+   Only replace the label with [R.x].
+   ============================================================ */
+
+.publications-page .under-review-pubs .bibliography {
+  counter-reset: review-counter;
+}
+
+.publications-page .under-review-pubs .bibliography > li {
+  counter-increment: review-counter;
+}
+
+/* [R.1], [R.2], ... */
+.publications-page .under-review-pubs .bibliography > li::before {
+  content: "[R." counter(review-counter) "]" !important;
+
+  /* regular font */
+  font-weight: 400 !important;
+}
+
+/* ============================================================
+   Under Review title
+   Same bold style as Journal titles
+   ============================================================ */
+
+/* ==========================================
+   Publication Title & Date Layout
+   ========================================== */
+
+/* Publication item */
+.publications-page .pub-numbered ol.bibliography > li {
+  padding-right: 0 !important;
+}
+
+/* Main text container */
+.publications-page .pub-numbered ol.bibliography > li .row > .col-sm-10 {
+  display: block !important;
+  position: relative !important;
+
+  padding-right: 7rem !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 0 0 100% !important;
+  box-sizing: border-box;
+}
+
+/* Title */
+.publications-page .pub-numbered .title {
+  display: block;
+  min-width: 0;
+  margin-top: 0 !important;
+  overflow-wrap: break-word;
+}
+
+/* Date - independent from title and authors */
+.publications-page .pub-numbered .publication-date {
+  position: absolute !important;
+
+  top: 0;
+  right: 2rem;
+
+  display: block;
+  width: 4.5rem !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  text-align: center;
+  font-size: 1.125rem !important;
+  font-weight: 400;
+  line-height: 1.25;
+
+  color: var(--global-text-color);
+}
+
+/* Year and month */
+.publications-page .pub-numbered .publication-year,
+.publications-page .pub-numbered .publication-month {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Natural flow for publication text */
+.publications-page .pub-numbered .author,
+.publications-page .pub-numbered .periodical,
+.publications-page .pub-numbered .links {
+  display: block;
+  position: static;
+}
+
+/* Under Review title bold */
+.publications-page .under-review-pubs .title,
+.publications-page .under-review-pubs .title a {
+  font-weight: 700 !important;
+}
+
+/* ==========================================
+   Publications - Mobile Desktop-like Layout
+   ========================================== */
+
+@media (max-width: 768px) {
+  /* Keep date space on the right */
+  .publications-page .pub-numbered ol.bibliography > li .row > .col-sm-10 {
+    position: relative !important;
+    padding-right: 4.8rem !important;
+  }
+
+  /* Keep the date at the right edge */
+  .publications-page .pub-numbered .publication-date {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+
+    width: 4.2rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    text-align: center !important;
+    font-size: 0.9rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Preserve two-line date formatting */
+  .publications-page .pub-numbered .publication-year,
+  .publications-page .pub-numbered .publication-month {
+    display: block !important;
+    white-space: nowrap !important;
+  }
+
+  /* Scale typography for smaller screens */
+  .publications-page .pub-numbered ol.bibliography > li .title {
+    font-size: 0.95rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .publications-page .pub-numbered ol.bibliography > li .author,
+  .publications-page .pub-numbered ol.bibliography > li .periodical {
+    font-size: 0.85rem !important;
+    line-height: 1.3 !important;
+  }
+}
+
+/* ==========================================
+   Publications - Author Styling
+   ========================================== */
+
+/* Coauthor links: blue text, no underline */
+.publications-page .author a,
+.publications-page .author a:visited,
+.publications-page .author a:hover,
+.publications-page .author a:focus {
+  color: var(--global-theme-color) !important;
+  text-decoration: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* Minho Jang: bold, no underline or italic */
+.publications-page .author em {
+  font-style: normal !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Append asterisk to Minho Jang */
+.publications-page .author em::after {
+  content: "*";
+  font-weight: 700;
+}
+
+/* =========================================================
+   Publications - Unified Section Spacing
+   ========================================================= */
+
+.publications-page {
+  --section-padding: 1.75rem;
+  --section-heading-gap: 1rem;
+}
+
+/* Unified section spacing */
+
+.publications-page > .publication-section {
+  display: flow-root;
+
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+
+  padding-top: var(--section-padding) !important;
+  padding-bottom: var(--section-padding) !important;
+}
+
+/* Unified heading position */
+
+.publications-page > .publication-section > h2 {
+  margin-top: 0 !important;
+  margin-bottom: var(--section-heading-gap) !important;
+
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Preserve spacing below the search box */
+
+.publications-page > .under-review-section {
+  margin-top: var(--section-padding) !important;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+  .publications-page {
+    --section-padding: 1.25rem;
+    --section-heading-gap: 0.8rem;
+  }
+}
