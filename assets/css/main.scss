@@ -1161,7 +1161,7 @@ html[data-theme="dark"] {
   .about-page .about-carousel-section:has(.about-repository-carousel),
   .about-page .about-posts-band,
   .publications-page > .publication-section:nth-child(even of .publication-section),
-  .repository-carousel-section:nth-of-type(odd),
+  .repository-carousel-section:nth-child(even of .repository-carousel-section),
   .cv-page .cv > .card:nth-of-type(even)
 )::before {
   content: "";
