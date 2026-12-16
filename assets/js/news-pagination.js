@@ -36,9 +36,7 @@ function initializeNewsPagination() {
        Pagination container
        ===================================================== */
 
-    const pagination =
-  container.querySelector(".news-pagination") ||
-  document.createElement("nav");
+    const pagination = container.querySelector(".news-pagination") || document.createElement("nav");
 
     pagination.className = "news-pagination";
 
