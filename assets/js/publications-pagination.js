@@ -13,7 +13,7 @@ function initializePublicationsPagination() {
   if (!form || !input || !field || !clear || !summary || !empty || !searchNav) return;
 
   container.dataset.searchInitialized = "true";
-  const perPage = Math.max(1, Number(container.dataset.perPage) || 5);
+  const perPage = Math.max(1, Math.floor(Number(container.dataset.perPage) || 5));
   const normalize = (value) =>
     String(value || "")
       .normalize("NFKD")
@@ -30,7 +30,9 @@ function initializePublicationsPagination() {
     const nav = section.querySelector("[data-publications-pagination-nav]");
     const entries = items.map((item, index) => {
       // Keep the original publication numbers even when filtered.
-      const number = prefix === "R" ? index + 1 : items.length - index;
+      const bibKey = item.querySelector(".row > [id]")?.id || "";
+      const keyMatch = bibKey.match(/^([RJC])\.?(\d+)$/i);
+      const number = keyMatch && keyMatch[1].toUpperCase() === prefix ? keyMatch[2] : prefix === "R" ? index + 1 : items.length - index;
       item.dataset.publicationLabel = `[${prefix}.${number}]`;
       return {
         item,
@@ -40,6 +42,7 @@ function initializePublicationsPagination() {
           .map((element) => normalize(element.textContent))
           .join(" "),
         year: read(item, ".publication-year"),
+        label: normalize(item.dataset.publicationLabel),
       };
     });
     return { section, nav, entries, page: 1 };
@@ -55,15 +58,28 @@ function initializePublicationsPagination() {
     return [1, "ellipsis", page - 1, page, page + 1, "ellipsis", total];
   }
 
+  // Enforce visibility independently of the stylesheet. The existing
+  // pagination-stability.js measurement clone resets all three markers.
+  function setElementVisible(element, visible) {
+    if (!element) return;
+    element.hidden = !visible;
+    if (visible) {
+      element.style.removeProperty("display");
+    } else {
+      element.style.setProperty("display", "none", "important");
+    }
+  }
+
   function setVisible(entry, visible) {
     entry.item.classList.toggle("publication-page-hidden", !visible);
+    setElementVisible(entry.item, visible);
   }
 
   function renderPager(nav, page, total, onPage) {
     if (!nav) return;
     nav.replaceChildren();
-    nav.hidden = total <= 1;
-    if (nav.hidden) return;
+    setElementVisible(nav, total > 1);
+    if (total <= 1) return;
 
     function addButton(text, target, label, arrow = false, disabled = false) {
       const button = document.createElement("button");
@@ -102,7 +118,7 @@ function initializePublicationsPagination() {
   }
 
   function renderBrowseGroup(group, requestedPage = group.page, scroll = false) {
-    group.section.hidden = false;
+    setElementVisible(group.section, group.entries.length > 0);
     if (!group.nav) {
       group.entries.forEach((entry) => setVisible(entry, true));
       return;
@@ -119,9 +135,9 @@ function initializePublicationsPagination() {
     const wasSearching = searching;
     searching = false;
     container.classList.remove("is-searching");
-    summary.hidden = true;
-    empty.hidden = true;
-    searchNav.hidden = true;
+    setElementVisible(summary, false);
+    setElementVisible(empty, false);
+    setElementVisible(searchNav, false);
     searchNav.replaceChildren();
     groups.forEach((group) => renderBrowseGroup(group));
     // Existing pagination-stability.js remeasures on resize. Restore its
@@ -130,7 +146,7 @@ function initializePublicationsPagination() {
   }
 
   function matches(entry, tokens) {
-    const fields = field.value === "all" ? [entry.title, entry.author, entry.venue, entry.year] : [entry[field.value] || ""];
+    const fields = field.value === "all" ? [entry.title, entry.author, entry.venue, entry.year, entry.label] : [entry[field.value] || ""];
     return tokens.every((token) => fields.some((value) => value.includes(token)));
   }
 
@@ -144,15 +160,18 @@ function initializePublicationsPagination() {
     const shown = new Set(results.slice(start, start + perPage));
 
     groups.forEach((group) => {
-      if (group.nav) group.nav.hidden = true;
+      setElementVisible(group.nav, false);
       group.entries.forEach((entry) => setVisible(entry, shown.has(entry)));
-      group.section.hidden = !group.entries.some((entry) => shown.has(entry));
+      setElementVisible(
+        group.section,
+        group.entries.some((entry) => shown.has(entry))
+      );
     });
 
     const count = results.length;
-    summary.hidden = false;
+    setElementVisible(summary, true);
     summary.textContent = `${count} publication${count === 1 ? "" : "s"} found${count > perPage ? ` · Showing ${start + 1}–${Math.min(start + perPage, count)}` : ""}`;
-    empty.hidden = count !== 0;
+    setElementVisible(empty, count === 0);
     renderPager(searchNav, searchPage, total, (page) => renderSearch(tokens, page));
   }
 

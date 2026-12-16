@@ -7,7 +7,6 @@ nav: true
 nav_order: 20
 ---
 
-
 <div
   class="publications-page"
   data-publications-pagination
@@ -33,7 +32,7 @@ nav_order: 20
   <p class="publication-search-summary" data-publication-search-summary role="status" aria-live="polite" hidden></p>
   <p class="publication-search-empty" data-publication-search-empty hidden>No publications match your search. Try another keyword.</p>
 
-  <section class="publication-section under-review-section">
+  <section class="publication-section under-review-section" data-publication-prefix="R">
     <h2>Under Review</h2>
     <div class="publications pub-numbered under-review-pubs">
       {% bibliography --query @article[status=review] %}
@@ -59,9 +58,7 @@ nav_order: 20
   <nav class="publications-pagination publication-search-pagination" data-publication-search-nav aria-label="Search results pagination" hidden></nav>
 </div>
 
-<link rel="stylesheet" href="{{ '/assets/css/publications-pagination.css' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/css/publications-search.css' | relative_url }}">
-<script src="{{ '/assets/js/publications-pagination.js' | relative_url }}"></script>
+<link rel="stylesheet" href="{{ '/assets/css/publications-pagination.css' | relative_url }}?v=20261216-2">
+<script src="{{ '/assets/js/publications-pagination.js' | relative_url }}?v=20261216-2"></script>
 <script src="{{ '/assets/js/pagination-stability.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/publication-card-links.js' | relative_url }}"></script>
-
