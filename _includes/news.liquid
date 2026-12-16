@@ -52,7 +52,18 @@
       class="
         news-item
         {% unless preview_image %}
-          news-item-no-preview
+         <div
+  class="
+    news-item
+    {% unless preview_image %}
+      news-item-no-preview
+    {% endunless %}
+  "
+  {% if news_per_page > 0 and forloop.index > news_per_page %}
+    hidden
+    style="display: none;"
+  {% endif %}
+>
         {% endunless %}
       "
     >
