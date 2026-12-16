@@ -1,284 +1,184 @@
+/* Publications: independent browsing and unified search pagination. */
 function initializePublicationsPagination() {
   const container = document.querySelector("[data-publications-pagination]");
+  if (!container || container.dataset.searchInitialized === "true") return;
 
-  if (!container) return;
+  const form = container.querySelector("[data-publication-search-form]");
+  const input = container.querySelector("[data-publication-search-input]");
+  const field = container.querySelector("[data-publication-search-field]");
+  const clear = container.querySelector("[data-publication-search-clear]");
+  const summary = container.querySelector("[data-publication-search-summary]");
+  const empty = container.querySelector("[data-publication-search-empty]");
+  const searchNav = container.querySelector("[data-publication-search-nav]");
+  if (!form || !input || !field || !clear || !summary || !empty || !searchNav) return;
 
-  const perPage = Number(container.dataset.perPage) || 5;
+  container.dataset.searchInitialized = "true";
+  const perPage = Math.max(1, Number(container.dataset.perPage) || 5);
+  const normalize = (value) =>
+    String(value || "")
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/[.'’]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
 
-  const sections = Array.from(container.querySelectorAll("[data-publication-section]"));
+  const read = (item, selector) => normalize(item.querySelector(selector)?.textContent);
+  const groups = Array.from(container.querySelectorAll(":scope > .publication-section")).map((section) => {
+    const items = Array.from(section.querySelectorAll("ol.bibliography > li"));
+    const prefix = section.dataset.publicationPrefix || "R";
+    const nav = section.querySelector("[data-publications-pagination-nav]");
+    const entries = items.map((item, index) => {
+      // Keep the original publication numbers even when filtered.
+      const number = prefix === "R" ? index + 1 : items.length - index;
+      item.dataset.publicationLabel = `[${prefix}.${number}]`;
+      return {
+        item,
+        title: read(item, ".title"),
+        author: read(item, ".author"),
+        venue: Array.from(item.querySelectorAll(".periodical"))
+          .map((element) => normalize(element.textContent))
+          .join(" "),
+        year: read(item, ".publication-year"),
+      };
+    });
+    return { section, nav, entries, page: 1 };
+  });
+  const entries = groups.flatMap((group) => group.entries);
+  let searchPage = 1;
+  let searching = false;
 
-  const searchInput =
-    document.querySelector(".bibsearch-form-input") ||
-    document.querySelector("#bibsearch") ||
-    document.querySelector('input[placeholder="Type to filter"]');
-
-  /*
-   * =======================================================
-   * Visible page-number calculation
-   * =======================================================
-   */
-
-  function getVisiblePages(currentPage, totalPages) {
-    if (totalPages <= 7) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 4) {
-      return [1, 2, 3, 4, 5, "ellipsis", totalPages];
-    }
-
-    if (currentPage >= totalPages - 3) {
-      return [1, "ellipsis", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [1, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages];
+  function visiblePages(page, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+    if (page <= 4) return [1, 2, 3, 4, 5, "ellipsis", total];
+    if (page >= total - 3) return [1, "ellipsis", total - 4, total - 3, total - 2, total - 1, total];
+    return [1, "ellipsis", page - 1, page, page + 1, "ellipsis", total];
   }
 
-  /*
-   * =======================================================
-   * Initialize each section independently
-   * =======================================================
-   */
+  function setVisible(entry, visible) {
+    entry.item.classList.toggle("publication-page-hidden", !visible);
+  }
 
-  const pagers = sections
-    .map((section) => {
-      const publications = Array.from(section.querySelectorAll("ol.bibliography > li"));
+  function renderPager(nav, page, total, onPage) {
+    if (!nav) return;
+    nav.replaceChildren();
+    nav.hidden = total <= 1;
+    if (nav.hidden) return;
 
-      const pagination = section.querySelector("[data-publications-pagination-nav]");
-
-      if (!pagination) return null;
-
-      const prefix = section.dataset.publicationPrefix || "";
-
-      const totalPublications = publications.length;
-
-      /*
-       * -------------------------------------------------------
-       * Publication numbering
-       *
-       * Latest first:
-       *
-       * Journal:
-       * [J.11]
-       * [J.10]
-       * ...
-       * [J.1]
-       *
-       * Conference:
-       * [C.15]
-       * ...
-       * [C.1]
-       * -------------------------------------------------------
-       */
-
-      publications.forEach((publication, index) => {
-        const number = totalPublications - index;
-
-        publication.dataset.publicationLabel = `[${prefix}.${number}]`;
-      });
-
-      const totalPages = Math.max(1, Math.ceil(publications.length / perPage));
-
-      let currentPage = 1;
-
-      /*
-       * -------------------------------------------------------
-       * Show page
-       * -------------------------------------------------------
-       */
-
-      function showPage(page, shouldScroll = false) {
-        currentPage = Math.max(1, Math.min(page, totalPages));
-
-        const start = (currentPage - 1) * perPage;
-
-        const end = start + perPage;
-
-        publications.forEach((publication, index) => {
-          publication.classList.toggle("publication-page-hidden", index < start || index >= end);
-        });
-
-        renderPagination();
-
-        if (shouldScroll) {
-          const heading = section.querySelector("h2");
-
-          if (heading) {
-            heading.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            });
-          }
-        }
-      }
-
-      /*
-       * -------------------------------------------------------
-       * Page-number button
-       * -------------------------------------------------------
-       */
-
-      function createPageButton(page) {
-        const button = document.createElement("button");
-
-        button.type = "button";
-
-        button.className = "publications-pagination-button";
-
-        button.textContent = page;
-
-        if (page === currentPage) {
+    function addButton(text, target, label, arrow = false, disabled = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = arrow ? "publications-pagination-arrow" : "publications-pagination-button";
+      button.textContent = text;
+      button.disabled = disabled;
+      button.setAttribute("aria-label", label);
+      if (!arrow) {
+        button.dataset.page = String(target);
+        if (target === page) {
           button.classList.add("active");
-
           button.setAttribute("aria-current", "page");
         }
-
-        button.addEventListener("click", () => {
-          showPage(page, true);
-        });
-
-        return button;
       }
-
-      function createEllipsis() {
-        const span = document.createElement("span");
-
-        span.className = "publications-pagination-ellipsis";
-
-        span.textContent = "…";
-
-        return span;
-      }
-
-      /*
-       * -------------------------------------------------------
-       * Render pagination
-       * -------------------------------------------------------
-       */
-
-      function renderPagination() {
-        pagination.innerHTML = "";
-
-        /*
-         * 5개 이하라면 pagination 없음
-         */
-        if (totalPages <= 1) {
-          pagination.hidden = true;
-          return;
-        }
-
-        pagination.hidden = false;
-
-        /*
-         * Previous
-         */
-        const previous = document.createElement("button");
-
-        previous.type = "button";
-
-        previous.className = "publications-pagination-arrow";
-
-        previous.textContent = "‹";
-
-        previous.setAttribute("aria-label", "Previous page");
-
-        previous.disabled = currentPage === 1;
-
-        previous.addEventListener("click", () => {
-          if (currentPage > 1) {
-            showPage(currentPage - 1, true);
-          }
-        });
-
-        pagination.appendChild(previous);
-
-        /*
-         * Page numbers
-         */
-        getVisiblePages(currentPage, totalPages).forEach((page) => {
-          if (page === "ellipsis") {
-            pagination.appendChild(createEllipsis());
-          } else {
-            pagination.appendChild(createPageButton(page));
-          }
-        });
-
-        /*
-         * Next
-         */
-        const next = document.createElement("button");
-
-        next.type = "button";
-
-        next.className = "publications-pagination-arrow";
-
-        next.textContent = "›";
-
-        next.setAttribute("aria-label", "Next page");
-
-        next.disabled = currentPage === totalPages;
-
-        next.addEventListener("click", () => {
-          if (currentPage < totalPages) {
-            showPage(currentPage + 1, true);
-          }
-        });
-
-        pagination.appendChild(next);
-      }
-
-      /*
-       * Search mode
-       */
-      function showAllForSearch() {
-        publications.forEach((publication) => {
-          publication.classList.remove("publication-page-hidden");
-        });
-
-        pagination.hidden = true;
-      }
-
-      /*
-       * Initial page
-       */
-      showPage(1);
-
-      return {
-        showPage,
-        showAllForSearch,
-      };
-    })
-    .filter(Boolean);
-
-  /*
-   * =======================================================
-   * Bib Search compatibility
-   * =======================================================
-   */
-
-  if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      const hasQuery = searchInput.value.trim().length > 0;
-
-      if (hasQuery) {
-        pagers.forEach((pager) => {
-          pager.showAllForSearch();
-        });
-
-        return;
-      }
-
-      pagers.forEach((pager) => {
-        pager.showPage(1);
+      button.addEventListener("click", (event) => {
+        onPage(target);
+        if (event.detail === 0) nav.querySelector(`[data-page="${target}"]`)?.focus({ preventScroll: true });
       });
-    });
-  }
-}
+      nav.appendChild(button);
+    }
 
-/*
- * Works whether the script is loaded
- * before or after DOMContentLoaded.
- */
+    addButton("‹", page - 1, "Previous page", true, page === 1);
+    visiblePages(page, total).forEach((value) => {
+      if (value === "ellipsis") {
+        const span = document.createElement("span");
+        span.className = "publications-pagination-ellipsis";
+        span.textContent = "…";
+        span.setAttribute("aria-hidden", "true");
+        nav.appendChild(span);
+      } else {
+        addButton(String(value), value, `Page ${value}`);
+      }
+    });
+    addButton("›", page + 1, "Next page", true, page === total);
+  }
+
+  function renderBrowseGroup(group, requestedPage = group.page, scroll = false) {
+    group.section.hidden = false;
+    if (!group.nav) {
+      group.entries.forEach((entry) => setVisible(entry, true));
+      return;
+    }
+    const total = Math.max(1, Math.ceil(group.entries.length / perPage));
+    group.page = Math.max(1, Math.min(requestedPage, total));
+    const start = (group.page - 1) * perPage;
+    group.entries.forEach((entry, index) => setVisible(entry, index >= start && index < start + perPage));
+    renderPager(group.nav, group.page, total, (page) => renderBrowseGroup(group, page, true));
+    if (scroll) group.section.querySelector("h2")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderBrowse() {
+    const wasSearching = searching;
+    searching = false;
+    container.classList.remove("is-searching");
+    summary.hidden = true;
+    empty.hidden = true;
+    searchNav.hidden = true;
+    searchNav.replaceChildren();
+    groups.forEach((group) => renderBrowseGroup(group));
+    // Existing pagination-stability.js remeasures on resize. Restore its
+    // normal measurements if the viewport changed while groups were hidden.
+    if (wasSearching) window.dispatchEvent(new Event("resize"));
+  }
+
+  function matches(entry, tokens) {
+    const fields = field.value === "all" ? [entry.title, entry.author, entry.venue, entry.year] : [entry[field.value] || ""];
+    return tokens.every((token) => fields.some((value) => value.includes(token)));
+  }
+
+  function renderSearch(tokens, requestedPage = 1) {
+    searching = true;
+    container.classList.add("is-searching");
+    const results = entries.filter((entry) => matches(entry, tokens));
+    const total = Math.max(1, Math.ceil(results.length / perPage));
+    searchPage = Math.max(1, Math.min(requestedPage, total));
+    const start = (searchPage - 1) * perPage;
+    const shown = new Set(results.slice(start, start + perPage));
+
+    groups.forEach((group) => {
+      if (group.nav) group.nav.hidden = true;
+      group.entries.forEach((entry) => setVisible(entry, shown.has(entry)));
+      group.section.hidden = !group.entries.some((entry) => shown.has(entry));
+    });
+
+    const count = results.length;
+    summary.hidden = false;
+    summary.textContent = `${count} publication${count === 1 ? "" : "s"} found${count > perPage ? ` · Showing ${start + 1}–${Math.min(start + perPage, count)}` : ""}`;
+    empty.hidden = count !== 0;
+    renderPager(searchNav, searchPage, total, (page) => renderSearch(tokens, page));
+  }
+
+  function update() {
+    const query = normalize(input.value);
+    clear.disabled = input.value.length === 0;
+    if (!query) {
+      renderBrowse();
+      return;
+    }
+    renderSearch(query.split(/\s+/), 1);
+  }
+
+  input.addEventListener("input", update);
+  field.addEventListener("change", update);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    update();
+  });
+  clear.addEventListener("click", () => {
+    input.value = "";
+    update();
+    input.focus();
+  });
+  update();
+}
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initializePublicationsPagination, { once: true });
