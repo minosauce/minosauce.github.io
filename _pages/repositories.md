@@ -16,13 +16,19 @@ nav_order: 40
 
 ## GitHub Users
 
-<div class="repositories d-flex flex-wrap flex-md-row flex-column align-items-start">
+<section class="repository-carousel-section github-users-section">
 
-{% for user in site.data.repositories.github_users %}
-{% include repository/repo_user.liquid username=user %}
-{% endfor %}
+  <h2>GitHub Users</h2>
 
-</div>
+  <div class="repositories d-flex flex-wrap flex-md-row flex-column align-items-start">
+
+    {% for user in site.data.repositories.github_users %}
+      {% include repository/repo_user.liquid username=user %}
+    {% endfor %}
+
+  </div>
+
+</section>
 
 ---
 
