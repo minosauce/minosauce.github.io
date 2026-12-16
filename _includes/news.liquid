@@ -48,25 +48,20 @@
       {% assign preview_image = item.preview %}
     {% endunless %}
 
+
     <div
       class="
         news-item
         {% unless preview_image %}
-         <div
-  class="
-    news-item
-    {% unless preview_image %}
-      news-item-no-preview
-    {% endunless %}
-  "
-  {% if news_per_page > 0 and forloop.index > news_per_page %}
-    hidden
-    style="display: none;"
-  {% endif %}
->
+          news-item-no-preview
         {% endunless %}
       "
+      {% if news_per_page > 0 and forloop.index > news_per_page %}
+        hidden
+        style="display: none;"
+      {% endif %}
     >
+
       <!-- Date -->
       <time
         class="news-date"
