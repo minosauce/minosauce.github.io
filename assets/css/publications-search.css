@@ -1,0 +1,97 @@
+/* Search controls, scoped to the full Publications page. */
+.publications-page .publication-search-form {
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.publications-page .publication-search-form label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.publications-page .publication-search-form input,
+.publications-page .publication-search-form select,
+.publications-page .publication-search-clear {
+  box-sizing: border-box;
+  min-height: 42px;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 5px;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  font: inherit;
+}
+
+.publications-page .publication-search-form input:focus,
+.publications-page .publication-search-form select:focus,
+.publications-page .publication-search-clear:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}
+
+.publications-page .publication-search-clear {
+  cursor: pointer;
+}
+
+.publications-page .publication-search-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.publications-page .publication-search-summary {
+  margin: 0 0 0.75rem;
+  color: var(--global-text-color);
+  font-size: 0.95rem;
+}
+
+.publications-page .publication-search-empty {
+  padding: 1rem 0 2rem;
+}
+
+/* Explicitly override display:flex / display:flow-root on hidden elements. */
+.publications-page > .publication-section[hidden],
+.publications-page .publications-pagination[hidden],
+.publications-page [data-publication-search-summary][hidden],
+.publications-page [data-publication-search-empty][hidden] {
+  display: none !important;
+}
+
+/* Do not let browse-mode height reservations create gaps in search results. */
+.publications-page.is-searching .publication-section ol.bibliography:not(.pagination-measurement-clone) {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+.publications-page.is-searching > .publication-section {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: var(--section-padding, 1.75rem) !important;
+}
+
+.publications-page .publication-search-pagination {
+  margin-top: 0.75rem;
+  margin-bottom: 1.5rem;
+  min-height: 42px;
+}
+
+/* Retain Under Review numbers even when earlier entries are filtered out. */
+
+@media (max-width: 576px) {
+  .publications-page .publication-search-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem;
+  }
+
+  .publications-page .publication-search-field {
+    grid-column: 1 / -1;
+  }
+
+  .publications-page .publication-search-pagination {
+    min-height: 36px;
+  }
+}
