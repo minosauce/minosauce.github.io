@@ -376,3 +376,15 @@
     --section-heading-gap: 0.8rem;
   }
 }
+
+/* GitHub Users divider spacing */
+
+.github-users-section + hr {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.github-users-section > .repositories {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
