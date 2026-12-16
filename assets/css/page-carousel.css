@@ -337,3 +337,42 @@
     margin-bottom: 2.25rem;
   }
 }
+
+
+/* =========================================================
+   Repositories - Unified Section Spacing
+   ========================================================= */
+
+.repository-carousel-section {
+  --section-padding: 1.75rem;
+  --section-heading-gap: 1rem;
+
+  display: flow-root;
+  width: 100%;
+
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+
+  padding-top: var(--section-padding) !important;
+  padding-bottom: var(--section-padding) !important;
+}
+
+.repository-carousel-section > h2 {
+  margin-top: 0 !important;
+  margin-bottom: var(--section-heading-gap) !important;
+
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.repository-carousel-section > .page-carousel {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+  .repository-carousel-section {
+    --section-padding: 1.25rem;
+    --section-heading-gap: 0.8rem;
+  }
+}
