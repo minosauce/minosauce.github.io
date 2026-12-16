@@ -45,6 +45,21 @@ function initializePublicationsPagination() {
         label: normalize(item.dataset.publicationLabel),
       };
     });
+        // Sort publications by their original publication number.
+    const getNumber = (entry) =>
+      Number(entry.item.dataset.publicationLabel.match(/\d+/)?.[0] || 0);
+
+    entries.sort((a, b) => getNumber(b) - getNumber(a));
+
+    // Synchronize the actual HTML order with the sorted entries.
+    const list = section.querySelector("ol.bibliography");
+
+    if (list) {
+      entries.forEach(({ item }) => {
+        list.appendChild(item);
+      });
+    }
+
     return { section, nav, entries, page: 1 };
   });
   const entries = groups.flatMap((group) => group.entries);
