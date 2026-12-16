@@ -14,8 +14,6 @@ nav_order: 40
 
 {% if site.data.repositories.github_users %}
 
-## GitHub Users
-
 <section class="repository-carousel-section github-users-section">
 
   <h2>GitHub Users</h2>
