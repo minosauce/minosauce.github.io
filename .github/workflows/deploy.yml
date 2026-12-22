@@ -57,7 +57,8 @@ on:
       - "!README.md"
   workflow_dispatch:
   schedule:
-    - cron: "0 */1 * * *"
+    # Avoid the peak load at the start of each hour.
+    - cron: "17 * * * *"
 
 permissions:
   contents: write
@@ -93,13 +94,60 @@ jobs:
           valueFile: "_config.yml"
           propertyPath: "giscus.repo"
           value: ${{ github.repository }}
+      - name: Restore last successful Velog snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/velog-site-sync
+          key: velog-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            velog-sync-v1-
+      - name: Fetch and validate Velog RSS
+        id: velog
+        run: |
+          snapshot="$HOME/.cache/velog-site-sync"
+          mkdir -p "$snapshot"
+          if curl --fail --location --silent --show-error --connect-timeout 10 --max-time 30 --retry 4 --retry-all-errors --retry-delay 15 \
+            "https://v2.velog.io/rss/minosauce" -o "$snapshot/feed.tmp" &&
+            python -c 'import sys, xml.etree.ElementTree as ET; root = ET.parse(sys.argv[1]).getroot(); assert root.tag == "rss" and root.find("channel/item") is not None, "Invalid or empty Velog RSS"' "$snapshot/feed.tmp"; then
+            mv "$snapshot/feed.tmp" "$snapshot/feed.xml"
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -f "$snapshot/feed.tmp"
+            if [ ! -s "$snapshot/feed.xml" ]; then
+              echo "::error::Velog RSS is unavailable and there is no cached feed. Keeping the existing deployed site."
+              exit 1
+            fi
+            echo "::warning::Velog RSS is unavailable; using the last successful snapshot."
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Fetch Velog Thumbnails
-        run: python scripts/fetch_velog_thumbnails.py
+        run: |
+          snapshot="$HOME/.cache/velog-site-sync"
+          if [ -s "$snapshot/velog_thumbnails.json" ]; then
+            cp "$snapshot/velog_thumbnails.json" _data/velog_thumbnails.json
+          fi
+          python scripts/fetch_velog_thumbnails.py
+          if [ -s _data/velog_thumbnails.json ]; then
+            cp _data/velog_thumbnails.json "$snapshot/velog_thumbnails.json"
+          fi
+      - name: Save last successful Velog snapshot
+        if: github.event_name != 'pull_request' && steps.velog.outputs.fresh == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/velog-site-sync
+          key: velog-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Install and Build 🔧
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
           pip3 install --upgrade nbconvert
           export JEKYLL_ENV=production
+          # Serve the validated snapshot locally so Jekyll never makes a second
+          # live RSS request during the build.
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/velog-site-sync" > "$RUNNER_TEMP/velog-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/feed.xml -o /dev/null
+          sed -i 's|https://v2.velog.io/rss/minosauce|http://127.0.0.1:8765/feed.xml|' _config.yml
           bundle exec jekyll build
       - name: Purge unused CSS 🧹
         run: |
