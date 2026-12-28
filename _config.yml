@@ -171,7 +171,7 @@ disqus_shortname: al-folio # put your disqus shortname
 # Optional: Set default categories and tags for posts from each source.
 external_sources:
   - name: Velog
-    rss_url: "https://v2.velog.io/rss/minosauce"
+    rss_url: "https://v3.velog.io/rss/minosauce"
     categories: [external]
     tags: [velog]
   - name: Google Blog
