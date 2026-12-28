@@ -1,8 +1,9 @@
 
 import json
+import time
 from pathlib import Path
-from urllib.request import Request, urlopen
 from urllib.parse import unquote
+from urllib.request import Request, urlopen
 
 USERNAME = "minosauce"
 API_URL = "https://v2.velog.io/graphql"
@@ -12,68 +13,89 @@ QUERY = """
 query Posts($username: String!, $cursor: ID, $limit: Int) {
     posts(username: $username, cursor: $cursor, limit: $limit) {
         id
-        title
         url_slug
         thumbnail
     }
 }
 """
 
-# Load previously saved thumbnails.
-existing_thumbnails = {}
 
-if OUTPUT.exists():
+def valid_url(value):
+    return (
+        isinstance(value, str)
+        and value.startswith(("https://", "http://"))
+    )
+
+
+def load_cache():
     try:
-        data = json.loads(OUTPUT.read_text(encoding="utf-8"))
-
-        if isinstance(data, dict):
-            existing_thumbnails = {
-                unquote(k): v
-                for k, v in data.items()
-                if isinstance(v, str)
-                and v.startswith(("https://", "http://"))
-            }
-
-    except (OSError, ValueError) as error:
-        print(f"Warning: Invalid thumbnail cache: {error}")
-
-thumbnails = {}
-cursor = None
-visited_cursors = set()
-post_count = 0
-
-try:
-    while True:
-
-        payload = {
-            "query": QUERY,
-            "variables": {
-                "username": USERNAME,
-                "cursor": cursor,
-                "limit": 50
-            }
-        }
-
-        request = Request(
-            API_URL,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0"
-            },
-            method="POST"
+        data = json.loads(
+            OUTPUT.read_text(encoding="utf-8")
         )
 
-        with urlopen(request, timeout=30) as response:
-            result = json.load(response)
+        if not isinstance(data, dict):
+            return {}
 
-        if result.get("errors"):
-            raise RuntimeError(result["errors"])
+        return {
+            unquote(key): value
+            for key, value in data.items()
+            if valid_url(value)
+        }
 
-        posts = result["data"]["posts"]
+    except (OSError, ValueError):
+        return {}
 
-        if not isinstance(posts, list):
-            raise RuntimeError("Invalid Velog response")
+
+def fetch_page(cursor):
+    payload = {
+        "query": QUERY,
+        "variables": {
+            "username": USERNAME,
+            "cursor": cursor,
+            "limit": 50,
+        },
+    }
+
+    request = Request(
+        API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0",
+        },
+        method="POST",
+    )
+
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=30) as response:
+                result = json.load(response)
+
+            if result.get("errors"):
+                raise RuntimeError(result["errors"])
+
+            posts = result["data"]["posts"]
+
+            if not isinstance(posts, list):
+                raise RuntimeError("Invalid response")
+
+            return posts
+
+        except Exception:
+            if attempt == 2:
+                raise
+
+            time.sleep(2 ** attempt)
+
+
+def fetch_thumbnails():
+    thumbnails = {}
+    cursor = None
+    visited = set()
+    post_count = 0
+
+    while True:
+        posts = fetch_page(cursor)
 
         if not posts:
             if post_count == 0:
@@ -83,64 +105,75 @@ try:
         post_count += len(posts)
 
         for post in posts:
-
             slug = post.get("url_slug")
             thumbnail = post.get("thumbnail")
 
-            if (
-                slug
-                and isinstance(thumbnail, str)
-                and thumbnail.startswith(("https://", "http://"))
-            ):
+            if slug and valid_url(thumbnail):
                 thumbnails[unquote(slug)] = thumbnail
 
-        next_cursor = posts[-1]["id"]
+        cursor = posts[-1]["id"]
 
-        if next_cursor in visited_cursors:
-            raise RuntimeError("Pagination cursor did not advance")
+        if cursor in visited:
+            raise RuntimeError("Repeated pagination cursor")
 
-        visited_cursors.add(next_cursor)
-        cursor = next_cursor
+        visited.add(cursor)
 
     if not thumbnails:
         raise RuntimeError("No valid thumbnails fetched")
 
-    # Preserve previously collected thumbnails.
-    merged_thumbnails = {
-        **existing_thumbnails,
-        **thumbnails
-    }
+    return thumbnails
+
+
+def save_thumbnails(data):
+    if not data:
+        raise RuntimeError("Cannot save empty thumbnail data")
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
-    # Atomic write to prevent incomplete JSON files.
-    temporary_output = OUTPUT.with_suffix(".tmp")
+    temporary = OUTPUT.with_suffix(".tmp")
 
-    temporary_output.write_text(
+    temporary.write_text(
         json.dumps(
-            merged_thumbnails,
+            data,
             ensure_ascii=False,
-            indent=2
+            indent=2,
+            sort_keys=True,
         ),
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
-    temporary_output.replace(OUTPUT)
+    temporary.replace(OUTPUT)
 
-    print(f"Fetched: {len(thumbnails)} thumbnails")
-    print(f"Total saved: {len(merged_thumbnails)} thumbnails")
 
-except Exception as error:
+def main():
+    cached = load_cache()
 
-    print(f"Warning: Failed to fetch Velog thumbnails: {error}")
+    try:
+        fetched = fetch_thumbnails()
 
-    if existing_thumbnails:
-        print(
-            f"Preserving {len(existing_thumbnails)} "
-            "previously saved thumbnails."
-        )
-    else:
-        raise SystemExit(
-            "No valid thumbnail cache available. "
-            "Stopping deployment."
-        )
+        merged = {
+            **cached,
+            **fetched,
+        }
+
+        save_thumbnails(merged)
+
+        print(f"Fetched: {len(fetched)}")
+        print(f"Preserved total: {len(merged)}")
+
+    except Exception as error:
+        print(f"Warning: {error}")
+
+        if not cached:
+            raise SystemExit(
+                "No valid thumbnails available. "
+                "Deployment stopped."
+            )
+
+        save_thumbnails(cached)
+
+        print(f"Preserved {len(cached)} thumbnails")
+
+
+if __name__ == "__main__":
+    main()
