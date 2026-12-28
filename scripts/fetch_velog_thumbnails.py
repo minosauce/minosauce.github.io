@@ -6,7 +6,7 @@ from urllib.parse import unquote
 from urllib.request import Request, urlopen
 
 USERNAME = "minosauce"
-API_URL = "https://v2.velog.io/graphql"
+API_URL = "https://v3.velog.io/graphql"
 OUTPUT = Path("_data/velog_thumbnails.json")
 
 QUERY = """
