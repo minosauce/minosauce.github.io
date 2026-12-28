@@ -10,8 +10,8 @@ API_URL = "https://v3.velog.io/graphql"
 OUTPUT = Path("_data/velog_thumbnails.json")
 
 QUERY = """
-query Posts($username: String!, $cursor: ID, $limit: Int) {
-    posts(username: $username, cursor: $cursor, limit: $limit) {
+query Posts($input: GetPostsInput!) {
+    posts(input: $input) {
         id
         url_slug
         thumbnail
@@ -46,14 +46,21 @@ def load_cache():
         return {}
 
 
+
 def fetch_page(cursor):
+    variables = {
+        "input": {
+            "username": USERNAME,
+            "limit": 20,
+        }
+    }
+
+    if cursor is not None:
+        variables["input"]["cursor"] = cursor
+
     payload = {
         "query": QUERY,
-        "variables": {
-            "username": USERNAME,
-            "cursor": cursor,
-            "limit": 50,
-        },
+        "variables": variables,
     }
 
     request = Request(
@@ -61,6 +68,7 @@ def fetch_page(cursor):
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
+            "Accept": "application/json",
             "User-Agent": "Mozilla/5.0",
         },
         method="POST",
@@ -77,7 +85,7 @@ def fetch_page(cursor):
             posts = result["data"]["posts"]
 
             if not isinstance(posts, list):
-                raise RuntimeError("Invalid response")
+                raise RuntimeError("Invalid Velog response")
 
             return posts
 
