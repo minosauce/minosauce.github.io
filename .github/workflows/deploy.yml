@@ -1,3 +1,4 @@
+
 name: Deploy site
 
 on:
@@ -7,6 +8,8 @@ on:
       - main
     paths:
       - "assets/**"
+      - "scripts/**"
+      - "_data/**"
       - "**.bib"
       - "**.html"
       - "**.js"
@@ -15,6 +18,8 @@ on:
       - "**.yml"
       - "Gemfile"
       - "Gemfile.lock"
+      - "package.json"
+      - "package-lock.json"
       - "!.github/workflows/axe.yml"
       - "!.github/workflows/broken-links.yml"
       - "!.github/workflows/deploy-docker-tag.yml"
@@ -28,12 +33,15 @@ on:
       - "!docs/FAQ.md"
       - "!docs/INSTALL.md"
       - "!README.md"
+
   pull_request:
     branches:
       - master
       - main
     paths:
       - "assets/**"
+      - "scripts/**"
+      - "_data/**"
       - "**.bib"
       - "**.html"
       - "**.js"
@@ -42,6 +50,8 @@ on:
       - "**.yml"
       - "Gemfile"
       - "Gemfile.lock"
+      - "package.json"
+      - "package-lock.json"
       - "!.github/workflows/axe.yml"
       - "!.github/workflows/broken-links.yml"
       - "!.github/workflows/deploy-docker-tag.yml"
@@ -55,73 +65,164 @@ on:
       - "!docs/FAQ.md"
       - "!docs/INSTALL.md"
       - "!README.md"
+
   workflow_dispatch:
+
+  repository_dispatch:
+    types:
+      - velog_updated
+
   schedule:
-    # Avoid the peak load at the start of each hour.
+    # Check Velog RSS at minute 17 of every hour.
     - cron: "17 * * * *"
 
 permissions:
   contents: write
 
+concurrency:
+  group: site-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  deploy:
-    # available images: https://github.com/actions/runner-images#available-images
+
+  # ============================================================
+  # 1. Check Velog RSS updates
+  # ============================================================
+
+  check:
+    name: Check Velog updates
     runs-on: ubuntu-latest
+
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+      hash: ${{ steps.detect.outputs.hash }}
+
     steps:
-      - name: Checkout 🛎️
+
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Ruby 💎
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-      - name: Setup Python 🐍
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: "pip" # caching pip dependencies
-      - name: Setup Node 🧰
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-      - name: Install JS deps 📦
-        run: npm ci
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          propertyPath: "giscus.repo"
-          value: ${{ github.repository }}
-      - name: Restore last successful Velog snapshot
+
+      # --------------------------------------------------------
+      # Restore previously deployed RSS and thumbnails
+      # --------------------------------------------------------
+
+      - name: Restore Velog snapshot
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/velog-site-sync
-          key: velog-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: velog-sync-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            velog-sync-v2-
             velog-sync-v1-
+
+      # --------------------------------------------------------
+      # Fetch RSS
+      # --------------------------------------------------------
+
       - name: Fetch and validate Velog RSS
-        id: velog
         run: |
           snapshot="$HOME/.cache/velog-site-sync"
+
           mkdir -p "$snapshot"
-          if curl --fail --location --silent --show-error --connect-timeout 10 --max-time 30 --retry 4 --retry-all-errors --retry-delay 15 \
-            "https://v2.velog.io/rss/minosauce" -o "$snapshot/feed.tmp" &&
-            python -c 'import sys, xml.etree.ElementTree as ET; root = ET.parse(sys.argv[1]).getroot(); assert root.tag == "rss" and root.find("channel/item") is not None, "Invalid or empty Velog RSS"' "$snapshot/feed.tmp"; then
+
+          if curl --fail --location --silent --show-error \
+            --connect-timeout 10 \
+            --max-time 30 \
+            --retry 3 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            "https://v2.velog.io/rss/minosauce" \
+            -o "$snapshot/feed.tmp" && \
+            python3 -c 'import sys, xml.etree.ElementTree as ET; root = ET.parse(sys.argv[1]).getroot(); assert root.tag == "rss" and root.find("channel/item") is not None, "Invalid RSS"' \
+            "$snapshot/feed.tmp"; then
+
             mv "$snapshot/feed.tmp" "$snapshot/feed.xml"
-            echo "fresh=true" >> "$GITHUB_OUTPUT"
+
+            echo "Successfully fetched Velog RSS."
+
           else
+
             rm -f "$snapshot/feed.tmp"
+
             if [ ! -s "$snapshot/feed.xml" ]; then
-              echo "::error::Velog RSS is unavailable and there is no cached feed. Keeping the existing deployed site."
+              echo "::error::Velog RSS unavailable and no cached feed exists."
               exit 1
             fi
-            echo "::warning::Velog RSS is unavailable; using the last successful snapshot."
-            echo "fresh=false" >> "$GITHUB_OUTPUT"
+
+            echo "::warning::Using previous RSS snapshot."
+
           fi
-      
-      - name: Fetch Velog Thumbnails
+
+      # --------------------------------------------------------
+      # Detect changes using SHA-256
+      # --------------------------------------------------------
+
+      - name: Detect RSS changes
+        id: detect
+        run: python3 scripts/check_velog_updates.py
+
+      # --------------------------------------------------------
+      # Skip deployment when scheduled RSS check is unchanged
+      # --------------------------------------------------------
+
+      - name: No changes detected
+        if: |
+          steps.detect.outputs.changed == 'false' &&
+          github.event_name == 'schedule'
+        run: |
+          echo "No Velog updates detected."
+          echo "Skipping dependency installation, build and deployment."
+
+      # --------------------------------------------------------
+      # Transfer snapshot to deployment job
+      # --------------------------------------------------------
+
+      - name: Transfer Velog snapshot
+        if: |
+          steps.detect.outputs.changed == 'true' ||
+          github.event_name != 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: velog-snapshot
+          path: ~/.cache/velog-site-sync/
+          retention-days: 1
+          if-no-files-found: error
+
+  # ============================================================
+  # 2. Build and deploy website
+  # ============================================================
+
+  deploy:
+    name: Build and deploy site
+
+    needs: check
+
+    if: |
+      needs.check.outputs.changed == 'true' ||
+      github.event_name != 'schedule'
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # --------------------------------------------------------
+      # Restore snapshot from check job
+      # --------------------------------------------------------
+
+      - name: Download Velog snapshot
+        uses: actions/download-artifact@v4
+        with:
+          name: velog-snapshot
+          path: ~/.cache/velog-site-sync
+
+      # --------------------------------------------------------
+      # Fetch and preserve thumbnails
+      # --------------------------------------------------------
+
+      - name: Fetch Velog thumbnails
         run: |
           snapshot="$HOME/.cache/velog-site-sync"
 
@@ -129,12 +230,13 @@ jobs:
           mkdir -p _data
 
           if [ -s "$snapshot/velog_thumbnails.json" ]; then
-            cp "$snapshot/velog_thumbnails.json" _data/velog_thumbnails.json
+            cp "$snapshot/velog_thumbnails.json" \
+              _data/velog_thumbnails.json
           fi
 
-          python scripts/fetch_velog_thumbnails.py
+          python3 scripts/fetch_velog_thumbnails.py
 
-          python - <<'PY'
+          python3 - <<'PY'
           import json
           from pathlib import Path
 
@@ -142,44 +244,136 @@ jobs:
           data = json.loads(path.read_text(encoding="utf-8"))
 
           if not isinstance(data, dict) or not data:
-              raise RuntimeError("Thumbnail data is empty or invalid")
+              raise RuntimeError("Empty or invalid thumbnail data")
 
           if not all(
-              isinstance(v, str)
-              and v.startswith(("https://", "http://"))
-              for v in data.values()
+              isinstance(value, str)
+              and value.startswith(("https://", "http://"))
+              for value in data.values()
           ):
               raise RuntimeError("Invalid thumbnail URLs")
 
-          print(f"Validated {len(data)} thumbnails")
+          print(f"Validated {len(data)} Velog thumbnails.")
           PY
 
-          cp _data/velog_thumbnails.json "$snapshot/velog_thumbnails.json"
-      - name: Save last successful Velog snapshot
-        if: github.event_name != 'pull_request' && steps.velog.outputs.fresh == 'true'
-        uses: actions/cache/save@v4
+          cp _data/velog_thumbnails.json \
+            "$snapshot/velog_thumbnails.json"
+
+      # --------------------------------------------------------
+      # Setup build environment
+      # --------------------------------------------------------
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
         with:
-          path: ~/.cache/velog-site-sync
-          key: velog-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Install and Build 🔧
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      # --------------------------------------------------------
+      # Update Jekyll configuration
+      # --------------------------------------------------------
+
+      - name: Update _config.yml
+        uses: fjogeleit/yaml-update-action@main
+        with:
+          commitChange: false
+          valueFile: "_config.yml"
+          propertyPath: "giscus.repo"
+          value: ${{ github.repository }}
+
+      # --------------------------------------------------------
+      # Build website using validated RSS snapshot
+      # --------------------------------------------------------
+
+      - name: Install and Build
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
           pip3 install --upgrade nbconvert
+
           export JEKYLL_ENV=production
-          # Serve the validated snapshot locally so Jekyll never makes a second
-          # live RSS request during the build.
-          python -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/velog-site-sync" > "$RUNNER_TEMP/velog-http.log" 2>&1 &
+
+          python3 -m http.server 8765 \
+            --bind 127.0.0.1 \
+            --directory "$HOME/.cache/velog-site-sync" \
+            > "$RUNNER_TEMP/velog-http.log" 2>&1 &
+
           server_pid=$!
+
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/feed.xml -o /dev/null
-          sed -i 's|https://v2.velog.io/rss/minosauce|http://127.0.0.1:8765/feed.xml|' _config.yml
+
+          curl --fail --silent --show-error \
+            --retry 5 \
+            --retry-connrefused \
+            --retry-delay 1 \
+            http://127.0.0.1:8765/feed.xml \
+            -o /dev/null
+
+          sed -i \
+            's|https://v2.velog.io/rss/minosauce|http://127.0.0.1:8765/feed.xml|' \
+            _config.yml
+
           bundle exec jekyll build
-      - name: Purge unused CSS 🧹
+
+      # --------------------------------------------------------
+      # Optimize CSS
+      # --------------------------------------------------------
+
+      - name: Purge unused CSS
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
-      - name: Deploy 🚀
+
+      # --------------------------------------------------------
+      # Deploy GitHub Pages
+      # --------------------------------------------------------
+
+      - name: Deploy
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: _site
+
+      # --------------------------------------------------------
+      # Save RSS hash only after successful deployment
+      # --------------------------------------------------------
+
+      - name: Record successful deployment hash
+        if: success() && github.event_name != 'pull_request'
+        env:
+          DEPLOYED_HASH: ${{ needs.check.outputs.hash }}
+        run: |
+          snapshot="$HOME/.cache/velog-site-sync"
+
+          printf '%s\n' "$DEPLOYED_HASH" \
+            > "$snapshot/deployed.sha256"
+
+          echo "Successfully deployed RSS hash:"
+          cat "$snapshot/deployed.sha256"
+
+      # --------------------------------------------------------
+      # Save successful RSS and thumbnail snapshot
+      # --------------------------------------------------------
+
+      - name: Save successful Velog snapshot
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/velog-site-sync
+          key: velog-sync-v2-${{ github.run_id }}-${{ github.run_attempt }}
