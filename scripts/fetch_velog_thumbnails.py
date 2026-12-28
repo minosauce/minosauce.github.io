@@ -1,86 +1,187 @@
 
 import json
+import time
 from pathlib import Path
+from urllib.parse import unquote
 from urllib.request import Request, urlopen
 
 USERNAME = "minosauce"
-API_URL = "https://v2.velog.io/graphql"
+API_URL = "https://v3.velog.io/graphql"
+OUTPUT = Path("_data/velog_thumbnails.json")
 
 QUERY = """
-query Posts($username: String!, $cursor: ID, $limit: Int) {
-    posts(username: $username, cursor: $cursor, limit: $limit) {
+query Posts($input: GetPostsInput!) {
+    posts(input: $input) {
         id
-        title
         url_slug
         thumbnail
     }
 }
 """
 
-thumbnails = {}
-cursor = None
 
-try:
-    while True:
+def valid_url(value):
+    return (
+        isinstance(value, str)
+        and value.startswith(("https://", "http://"))
+    )
 
-        payload = {
-            "query": QUERY,
-            "variables": {
-                "username": USERNAME,
-                "cursor": cursor,
-                "limit": 50
-            }
-        }
 
-        request = Request(
-            API_URL,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0"
-            },
-            method="POST"
+def load_cache():
+    try:
+        data = json.loads(
+            OUTPUT.read_text(encoding="utf-8")
         )
 
-        with urlopen(request, timeout=30) as response:
-            result = json.load(response)
+        if not isinstance(data, dict):
+            return {}
 
-        if result.get("errors"):
-            raise RuntimeError(result["errors"])
+        return {
+            unquote(key): value
+            for key, value in data.items()
+            if valid_url(value)
+        }
 
-        posts = result["data"]["posts"]
+    except (OSError, ValueError):
+        return {}
+
+
+
+def fetch_page(cursor):
+    variables = {
+        "input": {
+            "username": USERNAME,
+            "limit": 20,
+        }
+    }
+
+    if cursor is not None:
+        variables["input"]["cursor"] = cursor
+
+    payload = {
+        "query": QUERY,
+        "variables": variables,
+    }
+
+    request = Request(
+        API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0",
+        },
+        method="POST",
+    )
+
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=30) as response:
+                result = json.load(response)
+
+            if result.get("errors"):
+                raise RuntimeError(result["errors"])
+
+            posts = result["data"]["posts"]
+
+            if not isinstance(posts, list):
+                raise RuntimeError("Invalid Velog response")
+
+            return posts
+
+        except Exception:
+            if attempt == 2:
+                raise
+
+            time.sleep(2 ** attempt)
+
+
+def fetch_thumbnails():
+    thumbnails = {}
+    cursor = None
+    visited = set()
+    post_count = 0
+
+    while True:
+        posts = fetch_page(cursor)
 
         if not posts:
+            if post_count == 0:
+                raise RuntimeError("Empty Velog response")
             break
 
-        for post in posts:
+        post_count += len(posts)
 
+        for post in posts:
             slug = post.get("url_slug")
             thumbnail = post.get("thumbnail")
 
-            if slug and thumbnail:
-                thumbnails[slug] = thumbnail
+            if slug and valid_url(thumbnail):
+                thumbnails[unquote(slug)] = thumbnail
 
-        next_cursor = posts[-1]["id"]
+        cursor = posts[-1]["id"]
 
-        if next_cursor == cursor:
-            raise RuntimeError("Pagination cursor did not advance")
+        if cursor in visited:
+            raise RuntimeError("Repeated pagination cursor")
 
-        cursor = next_cursor
+        visited.add(cursor)
 
-    output = Path("_data/velog_thumbnails.json")
-    output.parent.mkdir(parents=True, exist_ok=True)
+    if not thumbnails:
+        raise RuntimeError("No valid thumbnails fetched")
 
-    output.write_text(
+    return thumbnails
+
+
+def save_thumbnails(data):
+    if not data:
+        raise RuntimeError("Cannot save empty thumbnail data")
+
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+
+    temporary = OUTPUT.with_suffix(".tmp")
+
+    temporary.write_text(
         json.dumps(
-            thumbnails,
+            data,
             ensure_ascii=False,
-            indent=2
+            indent=2,
+            sort_keys=True,
         ),
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
-    print(f"Fetched {len(thumbnails)} Velog thumbnails.")
+    temporary.replace(OUTPUT)
 
-except Exception as error:
-    print(f"Warning: Failed to fetch Velog thumbnails: {error}")
+
+def main():
+    cached = load_cache()
+
+    try:
+        fetched = fetch_thumbnails()
+
+        merged = {
+            **cached,
+            **fetched,
+        }
+
+        save_thumbnails(merged)
+
+        print(f"Fetched: {len(fetched)}")
+        print(f"Preserved total: {len(merged)}")
+
+    except Exception as error:
+        print(f"Warning: {error}")
+
+        if not cached:
+            raise SystemExit(
+                "No valid thumbnails available. "
+                "Deployment stopped."
+            )
+
+        save_thumbnails(cached)
+
+        print(f"Preserved {len(cached)} thumbnails")
+
+
+if __name__ == "__main__":
+    main()
