@@ -326,7 +326,7 @@ jobs:
             -o /dev/null
 
           sed -i \
-            's|https://v2.velog.io/rss/minosauce|http://127.0.0.1:8765/feed.xml|' \
+            's|https://v3.velog.io/rss/@minosauce|http://127.0.0.1:8765/feed.xml|' \
             _config.yml
 
           bundle exec jekyll build
