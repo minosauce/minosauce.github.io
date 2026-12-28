@@ -120,16 +120,41 @@ jobs:
             echo "::warning::Velog RSS is unavailable; using the last successful snapshot."
             echo "fresh=false" >> "$GITHUB_OUTPUT"
           fi
+      
       - name: Fetch Velog Thumbnails
         run: |
           snapshot="$HOME/.cache/velog-site-sync"
+
+          mkdir -p "$snapshot"
+          mkdir -p _data
+
           if [ -s "$snapshot/velog_thumbnails.json" ]; then
             cp "$snapshot/velog_thumbnails.json" _data/velog_thumbnails.json
           fi
+
           python scripts/fetch_velog_thumbnails.py
-          if [ -s _data/velog_thumbnails.json ]; then
-            cp _data/velog_thumbnails.json "$snapshot/velog_thumbnails.json"
-          fi
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("_data/velog_thumbnails.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+
+          if not isinstance(data, dict) or not data:
+              raise RuntimeError("Thumbnail data is empty or invalid")
+
+          if not all(
+              isinstance(v, str)
+              and v.startswith(("https://", "http://"))
+              for v in data.values()
+          ):
+              raise RuntimeError("Invalid thumbnail URLs")
+
+          print(f"Validated {len(data)} thumbnails")
+          PY
+
+          cp _data/velog_thumbnails.json "$snapshot/velog_thumbnails.json"
       - name: Save last successful Velog snapshot
         if: github.event_name != 'pull_request' && steps.velog.outputs.fresh == 'true'
         uses: actions/cache/save@v4
